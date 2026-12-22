@@ -108,6 +108,19 @@
   form input, form select { padding:9px 10px; border:1px solid #a6a6a6; border-radius:4px; box-shadow:0 1px 0 rgba(255,255,255,.5), 0 1px 0 rgba(0,0,0,.07) inset; width:100%; }
   form input:focus, form select:focus { border-color:#e77600; box-shadow:0 0 3px 2px rgba(228,121,17,.5); outline:none; }
   .err { color:#c40000; font-size:13px; }
+  .steps3 { display:flex; align-items:center; gap:6px; margin-bottom:14px; font-size:12px; font-weight:700; color:#9ca3af; }
+  .steps3 span { display:flex; align-items:center; gap:6px; } .steps3 i { width:22px; height:22px; border-radius:50%; display:grid; place-items:center; font-style:normal; background:#eef0f4; color:#6b7280; }
+  .steps3 .on { color:var(--ink); } .steps3 .on i { background:var(--top); color:#fff; } .steps3 .done i { background:#e3f6ea; color:var(--green); } .steps3 b { flex:1; height:2px; background:#e5e7eb; }
+  .fld { display:grid; gap:5px; font-size:13px; font-weight:700; color:#374151; }
+  .fld .in { display:flex; align-items:center; gap:8px; border:1.5px solid #d1d5db; border-radius:12px; background:#fff; padding:0 12px; transition:border-color .15s, box-shadow .15s; }
+  .fld .in:focus-within { border-color:#e77600; box-shadow:0 0 0 4px rgba(231,118,0,.15); }
+  .fld .in svg { width:18px; height:18px; flex:none; stroke:#9ca3af; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .fld input, .fld select { border:0 !important; box-shadow:none !important; outline:none; padding:12px 0 !important; background:none; width:100%; min-width:0; font-weight:400; }
+  .fld .in select.ind { width:auto; min-width:96px; flex:none; border-right:1px solid #e5e7eb !important; padding-right:8px !important; margin-right:4px; }
+  .or { display:flex; align-items:center; gap:10px; color:#9ca3af; font-size:12px; font-weight:700; margin:4px 0; } .or::before, .or::after { content:""; flex:1; height:1px; background:#e5e7eb; }
+  .btn.waol { background:#fff; color:#128c4a; border:1.5px solid #1faa59; display:flex; align-items:center; justify-content:center; gap:8px; font-weight:700; }
+  .btn.waol:hover { background:#effaf3; } .btn.waol svg { width:18px; height:18px; fill:#1faa59; }
+  .secure { display:flex; gap:8px; align-items:center; justify-content:center; font-size:12px; color:#6b7280; }
   .sum { display:grid; gap:8px; font-size:14px; } .sum .t { font-size:18px; font-weight:700; }
   .ok { text-align:center; } .ok h1 { color:var(--green); }
   /* ---- avis ---- */
@@ -319,6 +332,8 @@ function productPage(p) {
         <label style="font-weight:400">Quantité : <select id="qty">${q}</select></label>
         <button class="btn y" id="addBtn">Ajouter au panier</button>
         <button class="btn o" id="buyBtn">Acheter maintenant</button>
+        <div class="or">ou</div>
+        <a class="btn waol" id="waBuy" target="_blank" href="#"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2c.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>Commander sur WhatsApp</a>
         <div class="kv"><span>Paiement</span><b>À la livraison (Bénin)</b><span>Expédié par</span><b>Aerosoin</b><span>Vendu par</span><b>Aerosoin</b></div>
         <a class="small" style="color:var(--link)" href="${wa("Bonjour Aerosoin, j'ai une question sur : " + p.name)}" target="_blank">Une question sur ce produit ? WhatsApp</a>`
       : `<div class="ask" style="font-size:18px">Prix sur WhatsApp</div>
@@ -404,17 +419,21 @@ function cartPage() {
     <div class="box" style="align-self:start">
       <div class="sum"><div>Articles : ${fcfa(sub)}</div>${sub !== tot ? `<div style="color:#cc0c39">Remises : −${fcfa(sub - tot)}</div>` : ""}<div class="t">Total : ${fcfa(tot)}</div><div id="liv" class="small"></div></div>
       <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
-      <h3 style="margin:0 0 8px">Adresse de livraison</h3>
+      <div class="steps3"><span class="done"><i>✓</i>Panier</span><b></b><span class="on"><i>2</i>Livraison</span><b></b><span><i>3</i>Confirmation</span></div>
+      <h3 style="margin:0 0 10px">Où devons-nous livrer ?</h3>
       <form id="f" novalidate>
-        <label>Pays de livraison<select name="pays">${PAYS.map(c => `<option value="${c[0]}"${c[0] === "BJ" ? " selected" : ""}>${flag(c[0])} ${esc(c[1])}</option>`).join("")}</select></label>
-        <label>Nom complet<input name="nom" autocomplete="name"></label>
-        <label>Téléphone (WhatsApp)<div style="display:flex;gap:6px"><select name="ind" style="width:112px">${PAYS.map(c => `<option value="${c[0]}"${c[0] === "BJ" ? " selected" : ""}>${flag(c[0])} +${c[2]}</option>`).join("")}</select><input name="tel" inputmode="tel" placeholder="01 XX XX XX XX" autocomplete="tel-national" style="flex:1;min-width:0"></div></label>
-        <label id="villeBJ">Ville<select name="ville"><option>Cotonou</option><option>Abomey-Calavi</option><option>Porto-Novo</option><option>Ouidah</option><option>Bohicon</option><option>Parakou</option><option value="">Autre ville…</option></select></label>
-        <label id="autreL" hidden>Nom de la ville<input name="autre"></label>
-        <label>Quartier ou adresse<input name="quartier"></label>
+        <label class="fld">Pays de livraison<div class="in"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><select name="pays">${PAYS.map(c => `<option value="${c[0]}"${c[0] === "BJ" ? " selected" : ""}>${flag(c[0])} ${esc(c[1])}</option>`).join("")}</select></div></label>
+        <label class="fld">Nom complet<div class="in"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><input name="nom" autocomplete="name" placeholder="Ex. Awa Kpossou"></div></label>
+        <label class="fld">Téléphone (WhatsApp)<div class="in"><select name="ind" class="ind">${PAYS.map(c => `<option value="${c[0]}"${c[0] === "BJ" ? " selected" : ""}>${flag(c[0])} +${c[2]}</option>`).join("")}</select><input name="tel" inputmode="tel" placeholder="01 XX XX XX XX" autocomplete="tel-national"></div></label>
+        <label class="fld" id="villeBJ">Ville<div class="in"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.1-7-11a7 7 0 1 1 14 0c0 4.9-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg><select name="ville"><option>Cotonou</option><option>Abomey-Calavi</option><option>Porto-Novo</option><option>Ouidah</option><option>Bohicon</option><option>Parakou</option><option value="">Autre ville…</option></select></div></label>
+        <label class="fld" id="autreL" hidden>Nom de la ville<div class="in"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.1-7-11a7 7 0 1 1 14 0c0 4.9-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg><input name="autre" placeholder="Votre ville"></div></label>
+        <label class="fld">Quartier ou adresse<div class="in"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><input name="quartier" placeholder="Ex. Akpakpa, près du marché"></div></label>
         <div class="err" id="err"></div>
-        <button class="btn y" id="go" style="font-weight:700">Valider la commande</button>
-        <div class="small" style="text-align:center">Nous vous contactons ensuite pour organiser la livraison.</div>
+        <button class="btn y" id="go" style="font-weight:700;padding:13px">Valider la commande · ${fcfa(tot)}</button>
+        <div class="secure">🔒 Vous payez à la réception · Aucun paiement en ligne</div>
+        <div class="or">ou</div>
+        <a class="btn waol" target="_blank" href="${wa("Bonjour Aerosoin, je souhaite commander :\n" + lines.map(l => `• ${l.p.name} × ${l.q} : ${fcfa(lineTotal(l.p, l.q))}`).join("\n") + `\nTotal : ${fcfa(tot)}\nPaiement à la livraison. Merci de me recontacter.`)}"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2c.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>Commander sur WhatsApp</a>
+        <div class="small" style="text-align:center">Sans remplir le formulaire : nous prenons vos informations sur WhatsApp.</div>
       </form>
     </div></div>`;
 }
@@ -441,7 +460,7 @@ function wireCart() {
     if (!phone) return err.textContent = "Numéro de téléphone invalide pour l'indicatif choisi.";
     if (!ville()) return err.textContent = "Indiquez votre ville.";
     if (f.quartier.value.trim().length < 2) return err.textContent = "Indiquez votre quartier ou adresse.";
-    err.textContent = ""; const go = $("#go"); go.disabled = true; go.textContent = "Envoi…";
+    err.textContent = ""; const go = $("#go"), label = go.textContent; go.disabled = true; go.textContent = "Envoi…";
     const lines = cart.map(l => ({ p: byId(l.id), q: l.q })), total = lines.reduce((s, l) => s + lineTotal(l.p, l.q), 0);
     const country = PAYS.find(c => c[0] === f.pays.value)[1], payment = abroad() ? "Avant l'envoi (hors Bénin)" : "À la livraison";
     const info = { name: f.nom.value.trim(), phone, country, city: ville(), district: f.quartier.value.trim(), payment };
@@ -470,7 +489,7 @@ function wireCart() {
       `\nNom : ${info.name}\nTél : ${phone}\nAdresse : ${info.city}, ${country} – ${info.district}`;
     if (!saved) {
       // aucun enregistrement possible : on ne perd pas la commande, le client l'envoie lui-même
-      go.disabled = false; go.textContent = "Valider la commande";
+      go.disabled = false; go.textContent = label;
       err.innerHTML = `La commande n'a pas pu être enregistrée (connexion). <a class="btn wa" style="margin-top:8px" href="${wa(msg)}" target="_blank">Envoyer ma commande sur WhatsApp</a>`;
       return;
     }
@@ -524,6 +543,8 @@ function render() {
       if (p.price) {
         $("#addBtn").onclick = () => { const q = +$("#qty").value; addToCart(p.id, q); const im = [...document.querySelectorAll(".main-img, #track img")].find(x => x.offsetWidth); flyToCart(im); setTimeout(() => toast(p, q), 500); };
         $("#buyBtn").onclick = () => { addToCart(p.id, +$("#qty").value); location.hash = "#/panier"; };
+        const waLink = () => { const q = +$("#qty").value; $("#waBuy").href = wa(`Bonjour Aerosoin, je souhaite commander :\n• ${p.name} × ${q} : ${fcfa(lineTotal(p, q))}\nPaiement à la livraison. Merci de me recontacter.`); };
+        $("#qty").addEventListener("change", waLink); waLink();
       }
     }
   } else if (h.startsWith("#/panier")) { v.innerHTML = cartPage(); wireCart(); title = "Panier – Aerosoin"; }
