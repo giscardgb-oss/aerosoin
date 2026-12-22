@@ -192,6 +192,9 @@ function fullPhone(input, iso) {
 for (const id of ["waAcct", "waFoot", "waFloat"]) document.getElementById(id).href = wa("Bonjour Aerosoin, j'ai une question.");
 
 // ---------- données ----------
+const HIDDEN = window.AEROSOIN_HIDDEN || [];
+const visible = list => list.filter(p => !HIDDEN.includes(p.id));
+PRODUITS = visible(PRODUITS);
 let cart = store.get("aero_cart") || [];
 const byId = id => PRODUITS.find(p => p.id === id);
 const cats = () => [...new Set(PRODUITS.map(p => p.category || "").filter(Boolean))];
@@ -223,6 +226,10 @@ function card(p) {
 const pick = (test, n) => PRODUITS.filter(test).slice(0, n);
 
 function home() {
+  if (!PRODUITS.length) return `<section class="panel" style="text-align:center;padding:50px 20px">
+    <div style="font-size:48px">🛍️</div><h2 style="font-size:26px">Nouveaux produits très bientôt</h2>
+    <p>Notre boutique se refait une beauté. Une question ou une commande ? Écrivez-nous.</p>
+    <a class="btn wa" style="max-width:320px;margin:16px auto 0" href="${wa("Bonjour Aerosoin, je voudrais commander.")}" target="_blank">Nous écrire sur WhatsApp</a></section>`;
   const all = PRODUITS, firsts = all.slice(0, 4);
   const heat = pick(p => /clim|ventil|humid|chaleur|brumi|frais/i.test(p.name + " " + p.tag), 4);
   const gift = pick(p => /cadeau|f[êe]te|no[ëe]l/i.test(p.tag + " " + p.name), 1)[0] || all[all.length - 1];
@@ -508,7 +515,7 @@ function render() {
 addEventListener("hashchange", render);
 chrome(); render();
 if (API) fetch(API + "?action=products").then(r => r.json()).then(d => {
-  if (d.ok && d.products.length) { const local = Object.fromEntries(PRODUITS.map(p => [p.id, p.category || ""])); PRODUITS = d.products.map(p => ({ ...p, category: p.category || local[p.id] || "" })); chrome(); if (!document.activeElement || document.activeElement.tagName !== "INPUT") render(); }
+  if (d.ok) { const local = Object.fromEntries(PRODUITS.map(p => [p.id, p.category || ""])); PRODUITS = visible(d.products.map(p => ({ ...p, category: p.category || local[p.id] || "" }))); chrome(); if (!document.activeElement || document.activeElement.tagName !== "INPUT") render(); }
 }).catch(() => {});
 </script>
 </body>
