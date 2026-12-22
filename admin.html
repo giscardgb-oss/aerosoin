@@ -60,11 +60,12 @@
 </div>
 
 <div id="app" hidden>
-  <nav><button data-tab="dash" class="on">Tableau de bord</button><button data-tab="orders">Commandes</button><button data-tab="products">Produits</button></nav>
+  <nav><button data-tab="dash" class="on">Tableau de bord</button><button data-tab="orders">Commandes</button><button data-tab="products">Produits</button><button data-tab="reviews" id="revTab">Avis</button></nav>
   <main>
     <section id="dash"></section>
     <section id="orders" hidden></section>
     <section id="products" hidden></section>
+    <section id="reviews" hidden></section>
   </main>
 </div>
 
@@ -77,7 +78,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" })[c]);
 const fcfa = n => Math.round(n).toLocaleString("fr-FR").replace(/\u202f|\u00a0/g, " ") + " F";
 const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} }, del: k => { try { localStorage.removeItem(k); } catch {} } };
-let CODE = store.get("aero_code") || "", DATA = { products: [], orders: [] };
+let CODE = store.get("aero_code") || "", DATA = { products: [], orders: [], reviews: [] };
 let period = "30", statusFilter = "Toutes", search = "";
 let delivCost = Number(store.get("aero_deliv") || 1250);
 
@@ -101,14 +102,14 @@ $("#reload").onclick = () => load();
 function logout() { CODE = ""; store.del("aero_code"); $("#app").hidden = true; $("#login").hidden = false; $("#logout").hidden = $("#reload").hidden = true; }
 async function start() { $("#login").hidden = true; $("#app").hidden = false; $("#logout").hidden = $("#reload").hidden = false; await load(); }
 async function load() {
-  try { const d = await call("data"); DATA = { products: d.products, orders: d.orders }; renderAll(); }
+  try { const d = await call("data"); DATA = { products: d.products, orders: d.orders, reviews: d.reviews || [] }; renderAll(); }
   catch (e) { toast(e.message); }
 }
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
   document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x === b));
-  for (const t of ["dash", "orders", "products"]) $("#" + t).hidden = t !== b.dataset.tab;
+  for (const t of ["dash", "orders", "products", "reviews"]) $("#" + t).hidden = t !== b.dataset.tab;
 });
-function renderAll() { renderDash(); renderOrders(); renderProducts(); }
+function renderAll() { renderDash(); renderOrders(); renderProducts(); renderReviews(); }
 // une commande = toutes les lignes qui ont le même numéro
 function groups(list) {
   const m = new Map();
@@ -269,6 +270,34 @@ function editProduct(p) {
     if (!confirm(`Supprimer définitivement « ${p.name} » ? Pour le cacher seulement, décochez « Visible dans la boutique ».`)) return;
     try { await call("deleteProduct", { id: p.id }); toast("Produit supprimé"); await load(); } catch (err) { toast(err.message); }
   };
+}
+
+// ---------- avis ----------
+function renderReviews() {
+  const pending = DATA.reviews.filter(x => x.status === "En attente").length;
+  $("#revTab").textContent = pending ? `Avis (${pending} à valider)` : "Avis";
+  const order = { "En attente": 0, "Publié": 1, "Refusé": 2 };
+  const list = DATA.reviews.slice().sort((a, b) => order[a.status] - order[b.status] || String(b.date).localeCompare(String(a.date)));
+  const pname = id => (DATA.products.find(p => p.id === id) || { name: id }).name;
+  const st = n => "★★★★★".slice(0, n) + "☆☆☆☆☆".slice(0, 5 - n);
+  $("#reviews").innerHTML = `<p class="muted">Les avis s'affichent sur le site seulement quand vous cliquez sur « Publier ». Refusez les insultes, la publicité ou les faux avis.</p>` +
+    (list.map(x => `<div class="order">
+      <div class="top"><b>${esc(pname(x.productId))}</b><span class="muted">${new Date(x.date).toLocaleDateString("fr-FR")}</span></div>
+      <div><span style="color:#ffa41c;font-size:18px">${st(x.rating)}</span> · <b>${esc(x.name)}</b>${x.verified ? ' · <span style="color:#c45500;font-weight:700">Achat vérifié</span>' : ""}${x.phone ? ` · <span class="muted">${esc(x.phone)}</span>` : ""}</div>
+      <div>${esc(x.comment)}</div>
+      <div class="row"><span class="st st-${x.status === "Publié" ? "Livrée" : x.status === "Refusé" ? "Annulée" : "Nouvelle"}" style="padding:6px 10px">${esc(x.status)}</span>
+        ${x.status !== "Publié" ? `<button class="btn green" data-rv="${esc(x.id)}" data-st="Publié">Publier</button>` : ""}
+        ${x.status !== "Refusé" ? `<button class="btn light" data-rv="${esc(x.id)}" data-st="Refusé">${x.status === "Publié" ? "Retirer" : "Refuser"}</button>` : ""}
+        <button class="btn red" data-del-rv="${esc(x.id)}" style="margin-left:auto">Supprimer</button></div></div>`).join("") || '<p class="muted">Aucun avis pour le moment.</p>');
+  $("#reviews").querySelectorAll("[data-rv]").forEach(b => b.onclick = async () => {
+    try { await call("setReview", { id: b.dataset.rv, status: b.dataset.st }); DATA.reviews.find(x => x.id === b.dataset.rv).status = b.dataset.st; toast(b.dataset.st === "Publié" ? "Avis publié" : "Avis retiré"); renderReviews(); }
+    catch (e) { toast(e.message); }
+  });
+  $("#reviews").querySelectorAll("[data-del-rv]").forEach(b => b.onclick = async () => {
+    if (!confirm("Supprimer définitivement cet avis ?")) return;
+    try { await call("deleteReview", { id: b.dataset.delRv }); DATA.reviews = DATA.reviews.filter(x => x.id !== b.dataset.delRv); toast("Avis supprimé"); renderReviews(); }
+    catch (e) { toast(e.message); }
+  });
 }
 
 // réduit la photo à 1000 px avant l'envoi (plus rapide sur mobile)

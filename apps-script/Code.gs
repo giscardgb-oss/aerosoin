@@ -9,6 +9,8 @@ const P_COLS = ["ID", "Nom", "Prix", "Coût d'achat", "Actif", "Étiquette", "Po
 const O_COLS = ["Numéro", "Date", "Statut", "Produit ID", "Produit", "Quantité", "Prix unitaire", "Total", "Coût unitaire",
   "Nom", "Téléphone", "Pays", "Ville", "Quartier", "Paiement", "Source", "Note"];
 const STATUTS = ["Nouvelle", "Confirmée", "Livrée", "Annulée", "Injoignable"];
+const R_COLS = ["ID", "Date", "Produit ID", "Nom", "Téléphone", "Note", "Commentaire", "Statut", "Achat vérifié"];
+const R_STATUTS = ["En attente", "Publié", "Refusé"];
 
 // ---------- menu et installation ----------
 function onOpen() {
@@ -22,6 +24,7 @@ function installer() {
   const ss = SpreadsheetApp.getActive();
   const p = ensureSheet_(ss, "Produits", P_COLS);
   ensureSheet_(ss, "Commandes", O_COLS);
+  ensureSheet_(ss, "Avis", R_COLS);
   const c = ss.getSheetByName("Commandes");
   c.getRange(2, 3, c.getMaxRows() - 1, 1).setDataValidation(
     SpreadsheetApp.newDataValidation().requireValueInList(STATUTS, true).build());
@@ -72,6 +75,7 @@ function seedProducts_(sh) {
 
 // ---------- mise à niveau automatique ----------
 function upgrade_() {
+  if (!sheet_("Avis") && sheet_("Produits")) ensureSheet_(SpreadsheetApp.getActive(), "Avis", R_COLS);
   const sh = sheet_("Produits");
   if (!sh || sh.getLastColumn() >= P_COLS.length) return;
   sh.getRange(1, 1, 1, P_COLS.length).setValues([P_COLS]).setFontWeight("bold").setBackground("#0f2147").setFontColor("#ffffff");
@@ -104,8 +108,10 @@ function doGet(e) {
   upgrade_();
   const action = (e && e.parameter && e.parameter.action) || "products";
   if (action === "products") {
+    const rev = publicReviews_();
     const list = rows_(sheet_("Produits")).map(r => product_(r, false)).filter(p => p.active && p.id && p.name)
-      .sort((a, b) => a.order - b.order);
+      .sort((a, b) => a.order - b.order)
+      .map(p => { const rs = rev[p.id] || []; p.reviews = rs.slice(0, 30); p.rating = rs.length ? Math.round(rs.reduce((n, x) => n + x.rating, 0) / rs.length * 10) / 10 : 0; p.reviewCount = rs.length; return p; });
     return json_({ ok: true, products: list });
   }
   return json_({ ok: false, error: "Action inconnue" });
@@ -117,11 +123,14 @@ function doPost(e) {
   try { d = JSON.parse(e.postData.contents); } catch (err) { return json_({ ok: false, error: "Requête illisible" }); }
   try {
     if (d.action === "order") return json_(order_(d));
+    if (d.action === "review") return json_(review_(d));
     const code = PropertiesService.getScriptProperties().getProperty("ADMIN_CODE");
     if (!code || d.code !== code) return json_({ ok: false, error: "Code admin incorrect", auth: false });
     switch (d.action) {
       case "login": return json_({ ok: true });
-      case "data": return json_({ ok: true, products: rows_(sheet_("Produits")).map(r => product_(r, true)), orders: orders_() });
+      case "data": return json_({ ok: true, products: rows_(sheet_("Produits")).map(r => product_(r, true)), orders: orders_(), reviews: allReviews_() });
+      case "setReview": return json_(setReview_(d.id, d.status));
+      case "deleteReview": return json_(deleteReview_(d.id));
       case "setStatus": return json_(setStatus_(d.number, d.status));
       case "saveProduct": return json_(saveProduct_(d.product));
       case "deleteProduct": return json_(deleteProduct_(d.id));
@@ -239,4 +248,58 @@ function importOrders_(list) {
   });
   if (rows.length) sh.getRange(sh.getLastRow() + 1, 1, rows.length, O_COLS.length).setValues(rows);
   return { ok: true, added: rows.length, skipped: list.length - rows.length };
+}
+
+// ---------- avis clients ----------
+function shortName_(n) { const w = String(n).trim().split(/\s+/); return w[0] + (w[1] ? " " + w[1][0].toUpperCase() + "." : ""); }
+function reviewRows_() { const sh = sheet_("Avis"); return sh ? rows_(sh).filter(r => r["ID"]) : []; }
+function publicReviews_() {
+  const out = {};
+  reviewRows_().filter(r => r["Statut"] === "Publié").forEach(r => {
+    const id = String(r["Produit ID"]);
+    (out[id] = out[id] || []).push({ name: shortName_(r["Nom"]), rating: Number(r["Note"]) || 0, comment: String(r["Commentaire"] || ""),
+      date: r["Date"] instanceof Date ? r["Date"].toISOString() : String(r["Date"]), verified: r["Achat vérifié"] === true || r["Achat vérifié"] === "Oui" });
+  });
+  Object.keys(out).forEach(k => out[k].sort((a, b) => String(b.date).localeCompare(String(a.date))));
+  return out;
+}
+function allReviews_() {
+  return reviewRows_().map(r => ({ id: String(r["ID"]), date: r["Date"] instanceof Date ? r["Date"].toISOString() : String(r["Date"]), productId: String(r["Produit ID"]),
+    name: String(r["Nom"]), phone: String(r["Téléphone"] || ""), rating: Number(r["Note"]) || 0, comment: String(r["Commentaire"] || ""),
+    status: String(r["Statut"] || "En attente"), verified: r["Achat vérifié"] === true || r["Achat vérifié"] === "Oui" }));
+}
+function review_(d) {
+  if (d.website) return { ok: true };  // piège à robots
+  const name = String(d.name || "").trim().slice(0, 60), comment = String(d.comment || "").trim().slice(0, 1000);
+  const rating = Math.floor(Number(d.rating)), pid = String(d.productId || "");
+  if (name.length < 2) return { ok: false, error: "Indiquez votre prénom" };
+  if (!(rating >= 1 && rating <= 5)) return { ok: false, error: "Choisissez une note de 1 à 5 étoiles" };
+  if (comment.length < 5) return { ok: false, error: "Écrivez quelques mots sur le produit" };
+  if (!rows_(sheet_("Produits")).some(r => String(r["ID"]) === pid)) return { ok: false, error: "Produit introuvable" };
+  const phone = /^\+\d{7,15}$/.test(String(d.phone || "")) ? String(d.phone) : "";
+  if (phone && reviewRows_().some(r => String(r["Téléphone"]) === phone && String(r["Produit ID"]) === pid)) return { ok: false, error: "Vous avez déjà donné votre avis sur ce produit" };
+  const verified = !!phone && rows_(sheet_("Commandes")).some(r => String(r["Téléphone"]) === phone && String(r["Produit ID"]) === pid && r["Statut"] === "Livrée");
+  const lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    sheet_("Avis").appendRow(["AV-" + Date.now() + "-" + Math.floor(Math.random() * 1000), new Date(), pid, name, phone, rating, comment, "En attente", verified ? "Oui" : "Non"]);
+  } finally { lock.releaseLock(); }
+  try {
+    MailApp.sendEmail({ to: PropertiesService.getScriptProperties().getProperty("EMAIL"), subject: "⭐ Nouvel avis à valider (" + rating + "/5)",
+      htmlBody: "<p><b>" + esc_(name) + "</b> – " + rating + "/5 sur <b>" + esc_(pid) + "</b>" + (verified ? " (achat vérifié)" : "") + "</p><p>" + esc_(comment) +
+        "</p><p><a href='" + SITE + "admin.html'>Valider ou refuser dans l'admin</a></p>" });
+  } catch (err) { console.error("email avis", err); }
+  return { ok: true, verified: verified };
+}
+function setReview_(id, status) {
+  if (R_STATUTS.indexOf(status) < 0) return { ok: false, error: "Statut inconnu" };
+  const r = reviewRows_().find(x => String(x["ID"]) === String(id));
+  if (!r) return { ok: false, error: "Avis introuvable" };
+  sheet_("Avis").getRange(r._row, R_COLS.indexOf("Statut") + 1).setValue(status);
+  return { ok: true };
+}
+function deleteReview_(id) {
+  const r = reviewRows_().find(x => String(x["ID"]) === String(id));
+  if (!r) return { ok: false, error: "Avis introuvable" };
+  sheet_("Avis").deleteRow(r._row);
+  return { ok: true };
 }

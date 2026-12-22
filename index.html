@@ -110,6 +110,17 @@
   .err { color:#c40000; font-size:13px; }
   .sum { display:grid; gap:8px; font-size:14px; } .sum .t { font-size:18px; font-weight:700; }
   .ok { text-align:center; } .ok h1 { color:var(--green); }
+  /* ---- avis ---- */
+  .stars { position:relative; display:inline-block; font-size:16px; line-height:1; letter-spacing:1px; color:#ddd; vertical-align:middle; }
+  .stars .fg { position:absolute; left:0; top:0; overflow:hidden; white-space:nowrap; color:#ffa41c; }
+  .rate { display:flex; align-items:center; gap:6px; font-size:14px; } .rate a { color:var(--link); }
+  .rv { display:grid; grid-template-columns:280px minmax(0, 1fr); gap:30px; } @media (max-width:800px) { .rv { grid-template-columns:1fr; } }
+  .hist { display:grid; grid-template-columns:auto 1fr 40px; gap:6px 8px; align-items:center; font-size:14px; color:var(--link); }
+  .hist i { display:block; height:18px; border:1px solid #ddd; border-radius:4px; background:#f0f2f2; overflow:hidden; } .hist i b { display:block; height:100%; background:#ffa41c; }
+  .rev { border-bottom:1px solid var(--line); padding:12px 0; } .rev .who { font-weight:700; font-size:14px; } .rev p { margin:6px 0 0; }
+  .ver { color:#c45500; font-size:12px; font-weight:700; }
+  .picker { display:flex; gap:4px; } .picker button { background:none; border:0; font-size:32px; color:#ddd; padding:0; line-height:1; } .picker button.on { color:#ffa41c; }
+  textarea { font:inherit; padding:9px 10px; border:1px solid #a6a6a6; border-radius:4px; width:100%; min-height:90px; }
   /* ---- divers ---- */
   .toast { position:fixed; right:16px; top:76px; background:#fff; border-radius:8px; box-shadow:0 4px 18px rgba(0,0,0,.25); padding:14px; z-index:30; width:290px; display:grid; gap:8px; }
   .float { position:fixed; right:16px; bottom:16px; width:56px; height:56px; border-radius:99px; background:var(--wa); display:grid; place-items:center; box-shadow:0 4px 14px rgba(0,0,0,.25); z-index:15; }
@@ -165,6 +176,7 @@ const fmt = n => Math.round(n).toLocaleString("fr-FR").replace(/\u202f|\u00a0/g,
 const fcfa = n => fmt(n) + " FCFA";
 const price = (n, big) => `<span class="pr${big ? " big" : ""}"><span class="v">${fmt(n)}</span><span class="c">FCFA</span></span>`;
 const wa = t => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(t)}`;
+const stars = (n, size) => `<span class="stars" style="${size ? "font-size:" + size + "px" : ""}" aria-label="${String(n).replace(".", ",")} sur 5">★★★★★<span class="fg" style="width:${Math.max(0, Math.min(5, n)) / 5 * 100}%">★★★★★</span></span>`;
 const lineTotal = (p, q) => p.price * q - (q >= 2 ? 500 : 0);   // 500 F de remise dès 2 du même produit
 const norm = s => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 const flag = iso => String.fromCodePoint(...[...iso].map(c => 127397 + c.charCodeAt(0)));
@@ -204,6 +216,7 @@ function card(p) {
   return `<a class="card" href="#/p/${p.id}">
     <div class="im"><img src="${esc(p.images[0])}" alt="${esc(p.name)}" loading="lazy">${p.tag ? `<span class="tag">${esc(p.tag)}</span>` : ""}</div>
     <span class="nm">${esc(p.name)}</span>
+    ${p.reviewCount ? `<span class="rate">${stars(p.rating)}<span class="small" style="color:var(--link)">${p.reviewCount}</span></span>` : ""}
     ${p.price ? price(p.price) : `<span class="ask">Prix sur WhatsApp</span>`}
     <span class="small">Livraison gratuite à Cotonou et Calavi</span></a>`;
 }
@@ -250,7 +263,8 @@ function productPage(p) {
     <div class="info">
       <a class="small" style="color:var(--link)" href="#/c/${encodeURIComponent(p.category || "")}">${p.category ? "Voir tous les produits " + esc(p.category) : "Voir tous nos produits"}</a>
       <h1>${esc(p.name)}</h1>
-      ${p.tag ? `<span class="tag">${esc(p.tag)}</span>` : ""}
+      <div class="rate">${p.reviewCount ? `${String(p.rating).replace(".", ",")} ${stars(p.rating)} <a href="#avis" onclick="document.getElementById('avis').scrollIntoView({behavior:'smooth'});return false">${p.reviewCount} avis</a>` : `<a href="#avis" onclick="document.getElementById('avis').scrollIntoView({behavior:'smooth'});return false">Soyez le premier à donner votre avis</a>`}</div>
+      ${p.tag ? `<span class="tag" style="margin-top:6px">${esc(p.tag)}</span>` : ""}
       <hr>
       ${p.price ? `<div>${price(p.price, true)}</div><div class="small" style="margin-top:6px">2 articles ou plus : <b>500 FCFA de remise</b></div>` : `<div class="ask" style="font-size:18px">Prix sur WhatsApp</div>`}
       <p style="margin:10px 0 0"><b>Paiement à la livraison</b> au Bénin : vous payez seulement quand vous recevez.</p>
@@ -274,7 +288,65 @@ function productPage(p) {
         <a class="btn wa" href="${wa("Bonjour Aerosoin, je veux le prix du produit : " + p.name + ".")}" target="_blank">Demander le prix sur WhatsApp</a>`}
     </div>
   </div>
+  ${reviewsBlock(p)}
   ${related.length ? `<section class="panel"><h2>Produits liés à cet article</h2><div class="row">${related.map(card).join("")}</div></section>` : ""}`;
+}
+
+function reviewsBlock(p) {
+  const rs = p.reviews || [], n = rs.length;
+  const pct = k => n ? Math.round(rs.filter(x => x.rating === k).length / n * 100) : 0;
+  return `<section class="panel" id="avis"><div class="rv">
+    <div>
+      <h2>Avis clients</h2>
+      ${n ? `<div class="rate" style="font-size:18px">${stars(p.rating, 20)} <b>${String(p.rating).replace(".", ",")} sur 5</b></div><div class="small" style="margin:4px 0 12px">${n} avis</div>
+        <div class="hist">${[5, 4, 3, 2, 1].map(k => `<span>${k} étoile${k > 1 ? "s" : ""}</span><i><b style="width:${pct(k)}%"></b></i><span>${pct(k)} %</span>`).join("")}</div>`
+      : `<p class="small">Pas encore d'avis sur ce produit.</p>`}
+      <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+      <h3 style="margin:0 0 4px">Donnez votre avis</h3>
+      <p class="small" style="margin:0 0 10px">Partagez votre expérience avec les autres clients.</p>
+      ${API ? `<form id="rf" novalidate>
+        <div class="picker" id="pick">${[1, 2, 3, 4, 5].map(k => `<button type="button" data-k="${k}" aria-label="${k} étoile${k > 1 ? "s" : ""}">★</button>`).join("")}</div>
+        <label>Votre prénom<input name="rname" maxlength="60" autocomplete="given-name"></label>
+        <label>Votre avis<textarea name="rcomment" maxlength="1000" placeholder="Qu'avez-vous pensé du produit ?"></textarea></label>
+        <label>Téléphone de votre commande <span class="small" style="font-weight:400">(facultatif, jamais affiché : pour le badge « Achat vérifié »)</span>
+          <input name="rtel" inputmode="tel" placeholder="01 XX XX XX XX"></label>
+        <input name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+        <div class="err" id="rerr"></div>
+        <button class="btn y" id="rgo" style="font-weight:700">Publier mon avis</button>
+        <div class="small">Les avis sont vérifiés avant d'être publiés.</div>
+      </form>` : `<a class="btn wa" href="${wa("Bonjour Aerosoin, voici mon avis sur " + p.name + " : ")}" target="_blank">Donner mon avis sur WhatsApp</a>`}
+    </div>
+    <div>
+      <h3 style="margin:0 0 6px">${n ? "Les avis les plus récents" : ""}</h3>
+      ${rs.map(x => `<div class="rev"><div class="who">👤 ${esc(x.name)}</div>
+        <div class="rate">${stars(x.rating)}${x.verified ? ' <span class="ver">Achat vérifié</span>' : ""}</div>
+        <div class="small">${new Date(x.date).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}</div>
+        <p>${esc(x.comment)}</p></div>`).join("")}
+    </div></div></section>`;
+}
+
+function wireReview(p) {
+  const f = $("#rf"); if (!f) return;
+  let note = 0;
+  const btns = [...document.querySelectorAll("#pick button")];
+  const paint = k => btns.forEach(b => b.classList.toggle("on", +b.dataset.k <= k));
+  btns.forEach(b => { b.onclick = () => { note = +b.dataset.k; paint(note); }; b.onmouseenter = () => paint(+b.dataset.k); });
+  $("#pick").onmouseleave = () => paint(note);
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const err = $("#rerr");
+    if (!note) return err.textContent = "Choisissez une note en cliquant sur les étoiles.";
+    if (f.rname.value.trim().length < 2) return err.textContent = "Indiquez votre prénom.";
+    if (f.rcomment.value.trim().length < 5) return err.textContent = "Écrivez quelques mots sur le produit.";
+    const phone = f.rtel.value.trim() ? fullPhone(f.rtel.value, "BJ") || fullPhone(f.rtel.value.startsWith("+") ? f.rtel.value : "+" + f.rtel.value, (PAYS.find(c => f.rtel.value.replace(/\D/g, "").startsWith(c[2])) || ["BJ"])[0]) : "";
+    if (f.rtel.value.trim() && !phone) return err.textContent = "Numéro invalide (laissez vide si vous préférez).";
+    err.textContent = ""; const go = $("#rgo"); go.disabled = true; go.textContent = "Envoi…";
+    try {
+      const r = await (await fetch(API, { method: "POST", body: JSON.stringify({ action: "review", productId: p.id, rating: note, name: f.rname.value.trim(), comment: f.rcomment.value.trim(), phone, website: f.website.value }) })).json();
+      if (!r.ok) throw new Error(r.error || "Envoi impossible");
+      f.outerHTML = `<p class="green"><b>Merci pour votre avis !</b><br><span class="small">Il sera publié après vérification${r.verified ? ", avec le badge « Achat vérifié »" : ""}.</span></p>`;
+    } catch (x) { err.textContent = x.message || "Envoi impossible, réessayez."; go.disabled = false; go.textContent = "Publier mon avis"; }
+  };
 }
 
 function cartPage() {
@@ -388,6 +460,7 @@ function render() {
       v.innerHTML = productPage(p); title = p.name + " – Aerosoin";
       const main = $("#mainImg");
       document.querySelectorAll(".thumbs img").forEach(t => { const show = () => { main.src = p.images[+t.dataset.i]; document.querySelectorAll(".thumbs img").forEach(x => x.classList.toggle("on", x === t)); }; t.onmouseenter = show; t.onclick = show; });
+      wireReview(p);
       const tr = $("#track"); tr.onscroll = () => { $("#dots").textContent = Math.round(tr.scrollLeft / tr.clientWidth) + 1 + " / " + p.images.length; };
       if (p.price) {
         $("#addBtn").onclick = () => { const q = +$("#qty").value; addToCart(p.id, q); toast(p, q); };
