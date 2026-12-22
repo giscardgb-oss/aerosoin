@@ -343,6 +343,7 @@ function wireReview(p) {
     err.textContent = ""; const go = $("#rgo"); go.disabled = true; go.textContent = "Envoi…";
     try {
       const r = await (await fetch(API, { method: "POST", body: JSON.stringify({ action: "review", productId: p.id, rating: note, name: f.rname.value.trim(), comment: f.rcomment.value.trim(), phone, website: f.website.value }) })).json();
+      if (r.auth === false) { f.outerHTML = `<p class="small">Les avis en ligne arrivent bientôt. En attendant, envoyez-nous votre avis :</p><a class="btn wa" target="_blank" href="${wa("Bonjour Aerosoin, voici mon avis sur " + p.name + " (" + note + "/5) : " + f.rcomment.value.trim())}">Envoyer mon avis sur WhatsApp</a>`; return; }
       if (!r.ok) throw new Error(r.error || "Envoi impossible");
       f.outerHTML = `<p class="green"><b>Merci pour votre avis !</b><br><span class="small">Il sera publié après vérification${r.verified ? ", avec le badge « Achat vérifié »" : ""}.</span></p>`;
     } catch (x) { err.textContent = x.message || "Envoi impossible, réessayez."; go.disabled = false; go.textContent = "Publier mon avis"; }
@@ -410,8 +411,15 @@ function wireCart() {
     let num = "AE-" + new Date().toISOString().slice(2, 10).replace(/-/g, "") + "-" + Math.floor(1000 + Math.random() * 9000), saved = false;
     if (API) try {
       const ctl = new AbortController(); setTimeout(() => ctl.abort(), 12000);
-      const r = await (await fetch(API, { method: "POST", signal: ctl.signal, body: JSON.stringify({ action: "order", items: cart.map(l => ({ productId: l.id, quantity: l.q })), ...info }) })).json();
+      const post = body => fetch(API, { method: "POST", signal: ctl.signal, body: JSON.stringify(body) }).then(x => x.json());
+      const r = await post({ action: "order", items: cart.map(l => ({ productId: l.id, quantity: l.q })), ...info });
       if (r.ok) { num = r.number; saved = true; }
+      else if (r.error === "Produit indisponible") {
+        // ancien programme Google (sans panier) : une commande par produit, chacune enregistrée avec son e-mail
+        const nums = [];
+        for (const l of cart) { const x = await post({ action: "order", productId: l.id, quantity: l.q, ...info }); if (!x.ok) throw new Error(x.error); nums.push(x.number); }
+        num = nums.join(", "); saved = true;
+      }
     } catch {}
     if (!saved) try {
       const ctl = new AbortController(); setTimeout(() => ctl.abort(), 8000);
