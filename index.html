@@ -508,7 +508,7 @@ function render() {
 addEventListener("hashchange", render);
 chrome(); render();
 if (API) fetch(API + "?action=products").then(r => r.json()).then(d => {
-  if (d.ok && d.products.length) { PRODUITS = d.products.map(p => ({ category: "", ...p })); chrome(); if (!document.activeElement || document.activeElement.tagName !== "INPUT") render(); }
+  if (d.ok && d.products.length) { const local = Object.fromEntries(PRODUITS.map(p => [p.id, p.category || ""])); PRODUITS = d.products.map(p => ({ ...p, category: p.category || local[p.id] || "" })); chrome(); if (!document.activeElement || document.activeElement.tagName !== "INPUT") render(); }
 }).catch(() => {});
 </script>
 </body>
