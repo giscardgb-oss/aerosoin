@@ -244,7 +244,8 @@ $("#reload").onclick = () => load(true);
 function logout() { CODE = ""; store.del("aero_code"); $("#app").hidden = true; $("#login").hidden = false; }
 async function start() { $("#login").hidden = true; $("#app").hidden = false; await load(); }
 async function load(msg) {
-  try { const d = await call("data"); DATA = { products: d.products, orders: d.orders, reviews: d.reviews || [], visits: d.visits }; renderAll(); if (msg) toast("Données à jour"); }
+  try { const d = await call("data"); const CATS = window.AEROSOIN_CATS || {};
+    DATA = { products: d.products.map(p => ({ ...p, category: p.category || CATS[p.id] || "" })), orders: d.orders, reviews: d.reviews || [], visits: d.visits }; renderAll(); if (msg) toast("Données à jour"); }
   catch (e) { toast(e.message); }
 }
 function go(t) {

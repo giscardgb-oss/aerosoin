@@ -53,6 +53,16 @@
   .t-orange { background:#ff6a00; color:#fff; } .t-pink { background:#e5097f; color:#fff; } .t-blue { background:#8fd3ff; } .t-purple { background:#7e3fa6; color:#fff; } .t-cream { background:#f6e7d3; }
   .steps { display:grid; gap:8px; margin-top:auto; } .steps div { background:#fff; border-radius:8px; padding:10px 12px; font-weight:700; color:#111; }
   .steps b { color:#e5097f; margin-right:6px; }
+  .cats { display:grid; grid-template-columns:repeat(auto-fill, minmax(160px, 1fr)); gap:14px; }
+  .cat { display:flex; flex-direction:column; gap:3px; text-decoration:none; color:inherit; border:1px solid #e3e6e6; border-radius:10px; padding:10px; transition:transform .15s, box-shadow .15s; }
+  .cat:hover { transform:translateY(-3px); box-shadow:0 6px 16px rgba(0,0,0,.1); }
+  .cat .ci { position:relative; aspect-ratio:1; border-radius:8px; overflow:hidden; background:#f3f4f6; margin-bottom:6px; }
+  .cat .ci img { width:100%; height:100%; object-fit:cover; display:block; }
+  .cat .ce { position:absolute; left:8px; bottom:8px; width:36px; height:36px; border-radius:50%; background:#fff; display:grid; place-items:center; font-size:19px; box-shadow:0 2px 6px rgba(0,0,0,.18); }
+  .cat b { font-size:15px; }
+  .chipsc { display:flex; gap:8px; flex-wrap:wrap; } .chipsc a { border:1px solid #d5d9d9; border-radius:99px; padding:8px 14px; text-decoration:none; color:inherit; font-weight:600; font-size:14px; background:#fff; }
+  .chipsc a:hover { background:#f7fafa; border-color:#007185; }
+  @media (max-width:600px) { .cats { grid-template-columns:1fr 1fr; gap:10px; } }
   .panel { background:#fff; margin:12px 14px; padding:16px 18px; border-radius:4px; }
   .panel h2 { margin:0 0 12px; font-size:21px; }
   .row { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(170px, 210px); gap:16px; overflow-x:auto; padding-bottom:6px; scroll-snap-type:x mandatory; }
@@ -147,6 +157,7 @@
   footer a { color:#fff; text-decoration:underline; }
   .drawer { position:fixed; inset:0; background:rgba(0,0,0,.6); z-index:40; }
   .drawer nav { background:#fff; width:300px; max-width:85%; height:100%; overflow-y:auto; }
+  .drawer nav h4 { margin:0; padding:14px 18px 6px; font-size:12px; color:#565959; text-transform:uppercase; letter-spacing:.6px; }
   .drawer nav h3 { background:var(--top2); color:#fff; margin:0; padding:16px; } .drawer nav a { display:block; padding:12px 18px; border-bottom:1px solid #eee; }
   /* ---- animations ---- */
   @keyframes fadeUp { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:none; } }
@@ -243,11 +254,15 @@ for (const id of ["waAcct", "waFoot", "waFloat"]) document.getElementById(id).hr
 const HIDDEN = window.AEROSOIN_HIDDEN || [];
 const visible = list => list.filter(p => !HIDDEN.includes(p.id));
 const BASE_CAT = Object.fromEntries(PRODUITS.map(p => [p.id, p.category || ""]));
+const CATS = window.AEROSOIN_CATS || {};
+const withCat = list => list.map(p => ({ ...p, category: p.category || CATS[p.id] || BASE_CAT[p.id] || "" }));
+const CAT_ICON = c => /maison|f[êe]te/i.test(c) ? "🏠" : /t[ée]l[ée]phone|accessoire/i.test(c) ? "📱" : /s[ée]curit|surveill/i.test(c) ? "🛡️" : /photo|vid[ée]o/i.test(c) ? "🎥"
+  : /[ée]lectrom/i.test(c) ? "❄️" : /bien|sant|beaut/i.test(c) ? "💆" : /cuisine/i.test(c) ? "🍳" : /[ée]lectro/i.test(c) ? "🔌" : "🛍️";
 // produits du dernier chargement gardés sur le téléphone : affichage immédiat, mise à jour en arrière-plan
 const CACHED = store.get("aero_products");
 let LOADED = !API;
 const BACKUP = PRODUITS;
-PRODUITS = visible(Array.isArray(CACHED) ? CACHED : API ? [] : PRODUITS);
+PRODUITS = withCat(visible(Array.isArray(CACHED) ? CACHED : API ? [] : PRODUITS));
 let cart = store.get("aero_cart") || [];
 const byId = id => PRODUITS.find(p => p.id === id);
 const cats = () => [...new Set(PRODUITS.map(p => p.category || "").filter(Boolean))];
@@ -256,11 +271,11 @@ function addToCart(id, q) { const l = cart.find(x => x.id === id); if (l) l.q = 
 
 function chrome() {
   $("#scat").innerHTML = '<option value="">Toutes nos catégories</option>' + cats().map(c => `<option>${esc(c)}</option>`).join("");
-  $("#sub").innerHTML = `<button id="menuBtn">☰ <b>Toutes</b></button>` + cats().map(c => `<a href="#/c/${encodeURIComponent(c)}">${esc(c)}</a>`).join("") +
+  $("#sub").innerHTML = `<button id="menuBtn">☰ <b>Catégories</b></button>` + cats().map(c => `<a href="#/c/${encodeURIComponent(c)}">${esc(c)}</a>`).join("") +
     `<a href="#/c/">Tous les produits</a><span class="right">💵 Paiement à la livraison · 🚚 Livraison gratuite Cotonou & Calavi</span>`;
   $("#menuBtn").onclick = () => {
     const d = document.createElement("div"); d.className = "drawer";
-    d.innerHTML = `<nav><h3>Bonjour 👋</h3><a href="#/">Accueil</a><a href="#/c/">Tous les produits</a>${cats().map(c => `<a href="#/c/${encodeURIComponent(c)}">${esc(c)}</a>`).join("")}<a href="#/panier">Mon panier</a><a href="${wa("Bonjour Aerosoin, j'ai une question.")}" target="_blank">Nous écrire sur WhatsApp</a></nav>`;
+    d.innerHTML = `<nav><h3>Bonjour 👋</h3><a href="#/">Accueil</a><a href="#/categories">Toutes les catégories</a><a href="#/c/">Tous les produits</a><h4>Catégories</h4>${cats().map(c => `<a href="#/c/${encodeURIComponent(c)}">${CAT_ICON(c)} ${esc(c)} <span class="small">(${PRODUITS.filter(p => p.category === c).length})</span></a>`).join("")}<h4>Mon compte</h4><a href="#/panier">Mon panier</a><a href="${wa("Bonjour Aerosoin, j'ai une question.")}" target="_blank">Nous écrire sur WhatsApp</a></nav>`;
     d.onclick = e => { if (e.target === d || e.target.tagName === "A") d.remove(); }; document.body.append(d);
   };
   saveCart();
@@ -298,6 +313,7 @@ function home() {
     tile("t-purple", "#/c/", "Nouveautés", "Les derniers arrivés chez Aerosoin.", g4(fresh)) +
     `<div class="tile t-cream"><h2>Commander, c'est simple</h2><div class="steps"><div><b>1</b>Ajoutez au panier</div><div><b>2</b>Indiquez votre adresse</div><div><b>3</b>Validez la commande</div><div><b>4</b>Payez à la livraison</div></div></div>` +
     `</div>`;
+  if (cats().length) html += `<section class="panel"><h2>Nos catégories <a class="small" style="color:var(--link)" href="#/categories">Voir tout ›</a></h2>${catTiles()}</section>`;
   html += `<section class="panel"><h2>Nos produits</h2><div class="grid">${all.map(card).join("")}</div></section>`;
   for (const c of cats()) {
     const ps = all.filter(p => p.category === c); if (ps.length < 2) continue;
@@ -306,6 +322,12 @@ function home() {
   return html;
 }
 
+function catTiles() {
+  const cs = cats(); if (!cs.length) return "";
+  return `<div class="cats">${cs.map(c => { const ps = PRODUITS.filter(p => p.category === c);
+    return `<a class="cat" href="#/c/${encodeURIComponent(c)}"><div class="ci">${ps.slice(0, 1).map(p => `<img src="${esc(p.images[0])}" alt="" loading="lazy">`).join("")}<span class="ce">${CAT_ICON(c)}</span></div>
+      <b>${esc(c)}</b><span class="small">${ps.length} produit${ps.length > 1 ? "s" : ""}</span></a>`; }).join("")}</div>`;
+}
 function listing(title, ps, sub) {
   return `<section class="panel"><h2>${esc(title)}</h2>${sub ? `<p class="small" style="margin-top:-6px">${sub}</p>` : ""}
     ${ps.length ? `<div class="grid">${ps.map(card).join("")}</div>` : `<p>Aucun produit trouvé. <a style="color:var(--link)" href="${wa("Bonjour Aerosoin, je cherche : " + title)}" target="_blank">Demandez-nous sur WhatsApp</a>, nous l'avons peut-être.</p>`}</section>`;
@@ -586,9 +608,15 @@ function render() {
     }
   } else if (h.startsWith("#/panier")) { v.innerHTML = cartPage(); wireCart(); title = "Panier – Aerosoin"; }
   else if (h.startsWith("#/merci")) { v.innerHTML = thanks(); }
-  else if (h.startsWith("#/c/")) {
-    const c = decodeURIComponent(h.slice(4));
-    v.innerHTML = listing(c || "Tous nos produits", c ? PRODUITS.filter(p => p.category === c) : PRODUITS);
+  else if (h.startsWith("#/categories")) {
+    v.innerHTML = !PRODUITS.length && !LOADED ? skeleton() : `<section class="panel"><h2>Toutes nos catégories</h2><p class="small" style="margin-top:-6px">Choisissez une catégorie pour voir ses produits.</p>${catTiles() || "<p>Pas encore de catégorie.</p>"}</section>`;
+    title = "Catégories – Aerosoin";
+  } else if (h.startsWith("#/c/")) {
+    const c = decodeURIComponent(h.slice(4)), others = cats().filter(x => x !== c);
+    v.innerHTML = (c ? `<div class="crumbs"><a href="#/">Accueil</a> › <a href="#/categories">Catégories</a> › ${esc(c)}</div>` : "") +
+      listing(c ? `${CAT_ICON(c)} ${c}` : "Tous nos produits", c ? PRODUITS.filter(p => p.category === c) : PRODUITS) +
+      (c && others.length ? `<section class="panel"><h2>Autres catégories</h2><div class="chipsc">${others.map(x => `<a href="#/c/${encodeURIComponent(x)}">${CAT_ICON(x)} ${esc(x)}</a>`).join("")}</div></section>` : "");
+    if (c) title = c + " – Aerosoin";
   } else if (h.startsWith("#/recherche")) {
     const sp = new URLSearchParams(h.split("?")[1] || ""), q = sp.get("q") || "", c = sp.get("c") || "";
     const words = norm(q).split(/\s+/).filter(Boolean);
@@ -630,9 +658,9 @@ if (API) fetch(API + "?action=products").then(r => r.json()).then(d => {
   if (!d.ok) throw 0;
   const fresh = d.products.map(p => ({ ...p, category: p.category || BASE_CAT[p.id] || "" }));
   const changed = JSON.stringify(fresh) !== JSON.stringify(CACHED);
-  store.set("aero_products", fresh); PRODUITS = visible(fresh); LOADED = true;
+  store.set("aero_products", fresh); PRODUITS = withCat(visible(fresh)); LOADED = true;
   if (changed || !PRODUITS.length) { chrome(); if (!document.activeElement || document.activeElement.tagName !== "INPUT") render(); }
-}).catch(() => { if (!LOADED) { LOADED = true; if (!PRODUITS.length) { PRODUITS = visible(BACKUP); chrome(); } render(); } });
+}).catch(() => { if (!LOADED) { LOADED = true; if (!PRODUITS.length) { PRODUITS = withCat(visible(BACKUP)); chrome(); } render(); } });
 </script>
 </body>
 </html>
