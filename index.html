@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aerosoin – Paiement à la livraison au Bénin</title>
+<meta name="description" content="Gadgets utiles pour la maison. Commandez en 1 minute, payez à la livraison. Livraison gratuite à Cotonou et Abomey-Calavi.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0f2147">
+<style>
+  :root { --navy:#0f2147; --navy2:#1c3366; --gold:#f2b705; --bg:#f4f6fa; --ink:#121826; --muted:#5b6475; --green:#1faa59; --line:#e3e7ef; }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--ink); }
+  a { color:inherit; }
+  header { background:var(--navy); color:#fff; position:sticky; top:0; z-index:5; }
+  .bar { max-width:1080px; margin:auto; display:flex; align-items:center; justify-content:space-between; padding:12px 16px; }
+  .logo { font-weight:800; font-size:22px; letter-spacing:.5px; text-decoration:none; }
+  .logo span { color:var(--gold); }
+  .wa-top { background:var(--green); color:#fff; text-decoration:none; padding:8px 14px; border-radius:99px; font-weight:700; font-size:14px; }
+  .ribbon { background:var(--gold); color:var(--navy); text-align:center; font-weight:700; font-size:14px; padding:8px 10px; }
+  .hero { max-width:1080px; margin:18px auto 6px; padding:0 16px; }
+  .hero h1 { font-size:clamp(24px,5vw,36px); margin:0 0 6px; color:var(--navy); }
+  .hero p { margin:0; color:var(--muted); }
+  .steps { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; max-width:1080px; margin:14px auto; padding:0 16px; }
+  .step { background:#fff; border:1px solid var(--line); border-radius:14px; padding:10px; font-size:13px; text-align:center; }
+  .step b { display:block; font-size:20px; color:var(--navy); }
+  .grid { max-width:1080px; margin:10px auto 40px; padding:0 16px; display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:14px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:18px; overflow:hidden; display:flex; flex-direction:column; cursor:pointer; }
+  .card img { width:100%; aspect-ratio:1; object-fit:cover; display:block; background:#e9edf3; }
+  .card .b { padding:12px; display:flex; flex-direction:column; gap:8px; flex:1; }
+  .tag { align-self:flex-start; background:#eef2ff; color:var(--navy2); font-size:12px; font-weight:700; padding:3px 8px; border-radius:99px; }
+  .name { font-weight:700; line-height:1.3; margin:0; }
+  .price { font-weight:800; font-size:20px; color:var(--navy); }
+  .price.ask { font-size:15px; color:var(--muted); }
+  .btn { border:0; border-radius:12px; padding:12px 14px; font-weight:800; font-size:16px; cursor:pointer; width:100%; }
+  .btn.main { background:var(--navy); color:#fff; }
+  .btn.wa { background:var(--green); color:#fff; text-decoration:none; display:block; text-align:center; }
+  .btn:disabled { opacity:.6; }
+  dialog { border:0; padding:0; width:min(560px,100%); max-height:100dvh; border-radius:20px; }
+  dialog::backdrop { background:rgba(10,15,30,.6); }
+  .sheet { padding:0 0 18px; }
+  .gal { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; }
+  .gal img { width:100%; flex:0 0 100%; aspect-ratio:1; object-fit:cover; scroll-snap-align:start; }
+  .in { padding:14px 18px 0; }
+  .close { position:absolute; right:10px; top:10px; background:#fff; border:0; border-radius:99px; width:38px; height:38px; font-size:22px; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,.2); }
+  ul.pts { padding-left:18px; margin:8px 0; color:#2b3242; }
+  .note { font-size:13px; color:var(--muted); background:#f6f7fb; border-radius:10px; padding:8px 10px; }
+  form { display:grid; gap:10px; margin-top:12px; }
+  label { font-size:13px; font-weight:700; color:#2b3242; display:grid; gap:4px; }
+  input, select { font:inherit; padding:11px 12px; border:1px solid #cfd6e3; border-radius:10px; background:#fff; }
+  .qty { display:flex; align-items:center; gap:10px; }
+  .qty button { width:42px; height:42px; border-radius:10px; border:1px solid #cfd6e3; background:#fff; font-size:22px; cursor:pointer; }
+  .total { display:flex; justify-content:space-between; font-weight:800; font-size:18px; padding:10px 12px; background:#f6f7fb; border-radius:10px; }
+  .small { font-size:12px; color:var(--muted); }
+  .ok { text-align:center; padding:26px 20px; }
+  .ok h2 { color:var(--navy); margin:6px 0; }
+  .float { position:fixed; right:16px; bottom:16px; width:58px; height:58px; border-radius:99px; background:var(--green); display:grid; place-items:center; box-shadow:0 4px 14px rgba(0,0,0,.25); z-index:4; }
+  footer { background:var(--navy); color:#cfd6e6; text-align:center; padding:22px 16px 80px; font-size:14px; line-height:1.6; }
+  .err { color:#b42318; font-size:13px; }
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <a class="logo" href="./">AERO<span>SOIN</span></a>
+  <a class="wa-top" id="waTop" href="#">WhatsApp</a>
+</div></header>
+<div class="ribbon">💵 Paiement à la livraison · 🚚 Livraison gratuite à Cotonou et Calavi</div>
+
+<section class="hero">
+  <h1>Des gadgets utiles, livrés chez vous</h1>
+  <p>Commandez en 1 minute. Vous payez seulement quand vous recevez.</p>
+</section>
+<div class="steps">
+  <div class="step"><b>1</b>Choisissez</div>
+  <div class="step"><b>2</b>Remplissez le formulaire</div>
+  <div class="step"><b>3</b>Confirmez sur WhatsApp</div>
+</div>
+
+<main class="grid" id="grid"></main>
+
+<footer>
+  <b>Aerosoin</b> · Cotonou, Bénin<br>
+  Commande et questions : <a id="waFoot" href="#">WhatsApp 01 52 72 37 78</a><br>
+  Grand Cotonou : livraison aujourd'hui ou demain. Autres villes du Bénin : envoi par agence en 24 à 72 h, frais à la charge du client.
+</footer>
+
+<a class="float" id="waFloat" href="#" aria-label="Écrire sur WhatsApp">
+  <svg width="30" height="30" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2c.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>
+</a>
+
+<dialog id="dlg"></dialog>
+
+<script src="config.js"></script>
+<script src="produits.js"></script>
+<script src="pays.js"></script>
+<script>
+// ===== Réglages de la boutique =====
+const WHATSAPP = "2290152723778";             // numéro WhatsApp (indicatif 229 + numéro)
+const ORDER_EMAIL = "giscardgb@gmail.com";    // adresse qui reçoit les commandes
+const FREE_CITIES = ["Cotonou", "Abomey-Calavi"];
+// ===================================
+
+const fcfa = n => n.toLocaleString("fr-FR").replace(/\u202f|\u00a0/g, " ") + " FCFA";
+const wa = text => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" })[c]);
+// Remise automatique : 500 F de moins par commande dès 2 articles
+const flag = iso => String.fromCodePoint(...[...iso].map(c => 127397 + c.charCodeAt(0)));
+// numéro complet +indicatif, ou null si la longueur ne correspond pas au pays
+function fullPhone(input, iso) {
+  const c = PAYS.find(x => x[0] === iso); if (!c) return null;
+  let d = input.replace(/\D/g, "");
+  if (d.startsWith("00" + c[2])) d = d.slice(2 + c[2].length);
+  else if (input.trim().startsWith("+") && d.startsWith(c[2])) d = d.slice(c[2].length);
+  if (c[4] && d.startsWith(c[4]) && !c[3].includes(d.length)) d = d.slice(c[4].length);
+  return c[3].includes(d.length) ? "+" + c[2] + d : null;
+}
+const total = (p, q) => p.price * q - (q >= 2 ? 500 : 0);
+
+for (const id of ["waTop", "waFoot", "waFloat"])
+  document.getElementById(id).href = wa("Bonjour Aerosoin, j'ai une question.");
+
+const API = window.AEROSOIN_API || "";
+const grid = document.getElementById("grid");
+const render = () => grid.innerHTML = PRODUITS.map(p => `
+  <article class="card" data-id="${p.id}">
+    <img src="${p.images[0]}" alt="${esc(p.name)}" loading="lazy">
+    <div class="b">
+      ${p.tag ? `<span class="tag">${esc(p.tag)}</span>` : ""}
+      <p class="name">${esc(p.name)}</p>
+      ${p.price ? `<div class="price">${fcfa(p.price)}</div>` : `<div class="price ask">Prix sur WhatsApp</div>`}
+      <button class="btn main" style="margin-top:auto">${p.price ? "Commander" : "Voir le produit"}</button>
+    </div>
+  </article>`).join("");
+render();
+// catalogue à jour depuis le Google Sheets (sinon on garde produits.js)
+if (API) fetch(API + "?action=products").then(r => r.json()).then(d => {
+  if (d.ok && d.products.length) { PRODUITS = d.products; render(); const h = PRODUITS.find(p => "#" + p.id === location.hash); if (h && !dlg.open) open(h); }
+}).catch(() => {});
+grid.addEventListener("click", e => {
+  const card = e.target.closest(".card");
+  if (card) open(PRODUITS.find(p => p.id === card.dataset.id));
+});
+
+const dlg = document.getElementById("dlg");
+dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+
+function open(p) {
+  history.replaceState(null, "", "#" + p.id);
+  dlg.innerHTML = `
+  <div class="sheet" style="position:relative">
+    <button class="close" aria-label="Fermer" onclick="dlg.close()">×</button>
+    <div class="gal">${p.images.map(src => `<img src="${src}" alt="${esc(p.name)}">`).join("")}</div>
+    <div class="in">
+      <h2 style="margin:0 0 4px">${esc(p.name)}</h2>
+      ${p.price ? `<div class="price">${fcfa(p.price)}</div>` : `<div class="price ask">Prix sur WhatsApp</div>`}
+      <ul class="pts">${p.points.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+      ${p.note ? `<p class="note">${esc(p.note)}</p>` : ""}
+      ${p.price ? orderForm(p) : `<a class="btn wa" href="${wa(`Bonjour Aerosoin, je veux le prix du produit : ${p.name}.`)}">Demander le prix sur WhatsApp</a>`}
+    </div>
+  </div>`;
+  dlg.showModal();
+  if (p.price) wireForm(p);
+}
+
+function orderForm(p) {
+  return `
+  <form id="f" novalidate>
+    <label>Votre nom<input name="nom" required minlength="2" autocomplete="name"></label>
+    <label>Pays de livraison<select name="pays">${PAYS.map(c => `<option value="${c[0]}"${c[0] === "BJ" ? " selected" : ""}>${flag(c[0])} ${esc(c[1])}</option>`).join("")}</select></label>
+    <label>Téléphone (WhatsApp)
+      <div style="display:flex;gap:8px">
+        <select name="ind" style="width:120px">${PAYS.map(c => `<option value="${c[0]}"${c[0] === "BJ" ? " selected" : ""}>${flag(c[0])} +${c[2]}</option>`).join("")}</select>
+        <input name="tel" required inputmode="tel" placeholder="01 XX XX XX XX" autocomplete="tel-national" style="flex:1;min-width:0">
+      </div></label>
+    <label id="villeBJ">Ville
+      <select name="ville" required>
+        <option>Cotonou</option><option>Abomey-Calavi</option><option>Porto-Novo</option>
+        <option>Ouidah</option><option>Bohicon</option><option>Parakou</option><option value="">Autre ville…</option>
+      </select></label>
+    <label id="autreL" hidden>Nom de la ville<input name="autre"></label>
+    <label>Quartier ou adresse<input name="quartier" required minlength="2"></label>
+    <div><div class="small" style="font-weight:700;color:#2b3242;margin-bottom:4px">Quantité</div>
+      <div class="qty"><button type="button" data-d="-1">−</button><b id="q">1</b><button type="button" data-d="1">+</button>
+      <span class="small" id="promo">2 ou plus : −500 F</span></div></div>
+    <div class="total"><span>Total</span><span id="tot">${fcfa(p.price)}</span></div>
+    <div class="small" id="liv"></div>
+    <div class="err" id="err"></div>
+    <button class="btn main" id="go">Commander – payer à la livraison</button>
+    <div class="small" style="text-align:center">Après l'envoi, WhatsApp s'ouvre pour confirmer votre commande.</div>
+  </form>`;
+}
+
+function wireForm(p) {
+  const f = document.getElementById("f");
+  let q = 1;
+  const abroad = () => f.pays.value !== "BJ";
+  const ville = () => abroad() ? f.autre.value.trim() : (f.ville.value || f.autre.value.trim());
+  f.pays.onchange = () => { f.ind.value = f.pays.value; f.tel.placeholder = abroad() ? "Numéro" : "01 XX XX XX XX"; refresh(); };
+  const refresh = () => {
+    document.getElementById("q").textContent = q;
+    document.getElementById("tot").textContent = fcfa(total(p, q));
+    const v = ville();
+    document.getElementById("liv").textContent = abroad()
+      ? "🌍 Hors du Bénin : frais, délai et paiement avant l'envoi confirmés sur WhatsApp."
+      : !v ? "" : FREE_CITIES.includes(v)
+      ? "🚚 Livraison gratuite, aujourd'hui ou demain. Paiement à la livraison."
+      : "🚚 Envoi par agence : frais de livraison à votre charge, confirmés sur WhatsApp.";
+    document.getElementById("villeBJ").hidden = abroad();
+    document.getElementById("autreL").hidden = !abroad() && !!f.ville.value;
+    document.getElementById("go").textContent = abroad() ? "Commander" : "Commander – payer à la livraison";
+  };
+  f.querySelectorAll(".qty button").forEach(b => b.onclick = () => { q = Math.min(20, Math.max(1, q + +b.dataset.d)); refresh(); });
+  f.ville.onchange = refresh; f.autre.oninput = refresh;
+  refresh();
+
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const err = document.getElementById("err");
+    const phone = fullPhone(f.tel.value, f.ind.value);
+    if (f.nom.value.trim().length < 2) return err.textContent = "Indiquez votre nom.";
+    if (!phone) return err.textContent = "Numéro de téléphone invalide pour l'indicatif choisi.";
+    if (!ville()) return err.textContent = "Indiquez votre ville.";
+    if (f.quartier.value.trim().length < 2) return err.textContent = "Indiquez votre quartier ou adresse.";
+    err.textContent = "";
+    const go = document.getElementById("go"); go.disabled = true; go.textContent = "Envoi…";
+
+    const d = new Date();
+    let num = "AE-" + d.toISOString().slice(2, 10).replace(/-/g, "") + "-" + Math.floor(1000 + Math.random() * 9000);
+    const order = {
+      "Commande": num,
+      "Produit": p.name,
+      "Quantité": q,
+      "Total": fcfa(total(p, q)),
+      "Nom": f.nom.value.trim(),
+      "Téléphone": phone,
+      "Ville": ville(),
+      "Pays": PAYS.find(c => c[0] === f.pays.value)[1],
+      "Paiement": abroad() ? "Avant l'envoi (hors Bénin)" : "À la livraison",
+      "Quartier / adresse": f.quartier.value.trim(),
+      "Date": d.toLocaleString("fr-FR", { timeZone: "Africa/Porto-Novo" }),
+    };
+    // 1) enregistrement dans le Google Sheets + e-mail ; sinon e-mail de secours.
+    //    Dans tous les cas, la commande part ensuite sur WhatsApp.
+    let saved = false;
+    if (API) try {
+      const ctl = new AbortController(); setTimeout(() => ctl.abort(), 12000);
+      const res = await (await fetch(API, { method: "POST", signal: ctl.signal, body: JSON.stringify({
+        action: "order", productId: p.id, quantity: q, name: order["Nom"], phone, country: order["Pays"], city: order["Ville"],
+        district: order["Quartier / adresse"], payment: order["Paiement"] }) })).json();
+      if (res.ok) { num = res.number; order["Commande"] = num; saved = true; }
+    } catch {}
+    if (!saved) try {
+      const ctl = new AbortController(); setTimeout(() => ctl.abort(), 7000);
+      await fetch(`https://formsubmit.co/ajax/${ORDER_EMAIL}`, {
+        method: "POST", signal: ctl.signal,
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ ...order, _subject: `🛒 Nouvelle commande ${num} – ${p.name}`, _template: "table", _captcha: "false" }),
+      });
+    } catch {}
+    // 2) WhatsApp avec la commande déjà écrite
+    const msg = `Bonjour Aerosoin, je confirme ma commande ${num} :\n` +
+      `• ${p.name} × ${q}\n• Total : ${fcfa(total(p, q))}` + (abroad() ? " + frais d'envoi (paiement avant l'envoi)\n" : " (paiement à la livraison)\n") +
+      `• Nom : ${order["Nom"]}\n• Tél : ${phone}\n• ${order["Ville"]}, ${order["Pays"]} – ${order["Quartier / adresse"]}`;
+    const link = wa(msg);
+    dlg.innerHTML = `<div class="ok">
+      <div style="font-size:48px">✅</div>
+      <h2>Commande ${num} reçue</h2>
+      <p>Dernière étape : envoyez le message WhatsApp pour confirmer.</p>
+      <a class="btn wa" href="${link}">Confirmer sur WhatsApp</a>
+      <p class="small" style="margin-top:12px">${abroad() ? "Nous vous confirmons les frais d'envoi et le paiement sur WhatsApp." : `Vous paierez ${fcfa(total(p, q))} à la livraison.`}</p>
+      <button class="btn" style="background:#eef1f6;margin-top:6px" onclick="dlg.close()">Fermer</button>
+    </div>`;
+    location.href = link;
+  };
+}
+
+// ouvrir directement un produit depuis un lien (ex. …/#mini-climatiseur)
+const fromHash = PRODUITS.find(p => "#" + p.id === location.hash);
+if (fromHash) open(fromHash);
+dlg.addEventListener("close", () => history.replaceState(null, "", location.pathname));
+</script>
+</body>
+</html>
