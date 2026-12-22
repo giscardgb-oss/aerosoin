@@ -143,6 +143,53 @@ function doPost(e) {
   }
 }
 
+// ---------- e-mail de commande ----------
+function orderText_(o) {
+  return "Nouvelle commande " + o.number + "\n\n" + o.lines.map(l => "- " + l.name + " x" + l.q + " : " + fcfa_(l.total)).join("\n") +
+    "\nTotal : " + fcfa_(o.total) + "\n\nClient : " + o.name + "\nTéléphone : " + o.phone + "\nAdresse : " + o.city + (o.country && o.country !== "Bénin" ? ", " + o.country : "") +
+    " – " + o.district + "\nPaiement : " + o.payment + "\n\nAdmin : " + SITE + "admin.html";
+}
+function orderEmail_(o) {
+  const navy = "#0f1b33", gold = "#f2b705", muted = "#6b7280", line = "#e5e7eb";
+  const date = Utilities.formatDate(o.date, "Africa/Porto-Novo", "dd/MM/yyyy 'à' HH:mm");
+  const first = o.name.split(" ")[0];
+  const waMsg = "Bonjour " + first + ", ici Aerosoin. Nous avons bien reçu votre commande " + o.number + " (" + fcfa_(o.total) + "). Quand pouvons-nous vous livrer ?";
+  const btn = (href, label, bg, fg) => "<a href='" + href + "' style='display:inline-block;background:" + bg + ";color:" + fg +
+    ";text-decoration:none;font-weight:700;font-size:14px;padding:12px 18px;border-radius:8px;margin:4px 6px 4px 0'>" + label + "</a>";
+  const row = (k, v) => "<tr><td style='padding:6px 0;color:" + muted + ";font-size:13px;width:110px;vertical-align:top'>" + k + "</td><td style='padding:6px 0;font-size:14px;color:#111827'>" + v + "</td></tr>";
+  const abroad = o.country && o.country !== "Bénin";
+  return "<div style='background:#f3f4f6;padding:24px 12px;font-family:Arial,Helvetica,sans-serif'>" +
+    "<table role='presentation' width='100%' cellpadding='0' cellspacing='0' style='max-width:560px;margin:auto;background:#ffffff;border-radius:12px;overflow:hidden'>" +
+    // en-tête
+    "<tr><td style='background:" + navy + ";padding:20px 24px'><span style='color:#ffffff;font-size:22px;font-weight:900;letter-spacing:.5px'>AERO</span><span style='color:" + gold + ";font-size:22px;font-weight:900'>SOIN</span>" +
+    "<div style='color:#cbd5e1;font-size:12px;margin-top:2px'>Nouvelle commande sur la boutique</div></td></tr>" +
+    // résumé
+    "<tr><td style='padding:24px 24px 8px'><div style='font-size:13px;color:" + muted + "'>Commande <b style='color:#111827'>" + esc_(o.number) + "</b> · " + date + "</div>" +
+    "<div style='font-size:30px;font-weight:800;color:#111827;margin:8px 0 2px'>" + fcfa_(o.total) + "</div>" +
+    "<div style='display:inline-block;background:" + (abroad ? "#fff7e6;color:#9a5b00" : "#e7f7ee;color:#0b7a43") + ";font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px'>" +
+    esc_(o.payment || "À la livraison") + "</div></td></tr>" +
+    // articles
+    "<tr><td style='padding:16px 24px 0'><div style='font-size:12px;font-weight:700;color:" + muted + ";text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px'>Articles</div>" +
+    "<table role='presentation' width='100%' cellpadding='0' cellspacing='0'>" +
+    o.lines.map(l => "<tr><td style='padding:10px 0;border-bottom:1px solid " + line + ";font-size:14px;color:#111827'>" + esc_(l.name) +
+      "<div style='font-size:12px;color:" + muted + "'>" + l.q + " × " + fcfa_(l.unit) + (l.q >= 2 ? " · remise 500 FCFA" : "") + "</div></td>" +
+      "<td align='right' style='padding:10px 0;border-bottom:1px solid " + line + ";font-size:14px;font-weight:700;white-space:nowrap'>" + fcfa_(l.total) + "</td></tr>").join("") +
+    "<tr><td style='padding:12px 0;font-size:15px;font-weight:700'>Total</td><td align='right' style='padding:12px 0;font-size:16px;font-weight:800;white-space:nowrap'>" + fcfa_(o.total) + "</td></tr></table></td></tr>" +
+    // client et livraison
+    "<tr><td style='padding:8px 24px 0'><table role='presentation' width='100%' cellpadding='0' cellspacing='0' style='background:#f9fafb;border-radius:10px'><tr><td style='padding:14px 16px'>" +
+    "<div style='font-size:12px;font-weight:700;color:" + muted + ";text-transform:uppercase;letter-spacing:.6px;margin-bottom:4px'>Client et livraison</div>" +
+    "<table role='presentation' width='100%' cellpadding='0' cellspacing='0'>" +
+    row("Nom", "<b>" + esc_(o.name) + "</b>") + row("Téléphone", "<a href='tel:" + esc_(o.phone) + "' style='color:#2563eb;text-decoration:none'>" + esc_(o.phone) + "</a>") +
+    row("Ville", esc_(o.city) + (abroad ? ", " + esc_(o.country) : "")) + row("Adresse", esc_(o.district || "–")) +
+    "</table></td></tr></table></td></tr>" +
+    // actions
+    "<tr><td style='padding:18px 24px 6px'>" +
+    btn("https://wa.me/" + o.phone.replace("+", "") + "?text=" + encodeURIComponent(waMsg), "Confirmer sur WhatsApp", "#1faa59", "#ffffff") +
+    btn("tel:" + o.phone, "Appeler le client", navy, "#ffffff") + btn(SITE + "admin.html", "Ouvrir l'admin", "#f3f4f6", "#111827") + "</td></tr>" +
+    "<tr><td style='padding:14px 24px 22px;font-size:12px;color:" + muted + "'>Pensez à passer la commande en « Confirmée » puis « Livrée » dans l'admin pour suivre votre chiffre d'affaires.</td></tr>" +
+    "</table><div style='text-align:center;font-size:11px;color:#9ca3af;margin-top:12px'>Aerosoin · Cotonou, Bénin · e-mail envoyé automatiquement par votre boutique</div></div>";
+}
+
 // ---------- commandes ----------
 function order_(d) {
   const name = String(d.name || "").trim().slice(0, 100), phone = String(d.phone || "").trim().slice(0, 25);
@@ -170,14 +217,10 @@ function order_(d) {
   } finally { lock.releaseLock(); }
   try {
     const to = PropertiesService.getScriptProperties().getProperty("EMAIL");
-    const info = [["Nom", name], ["Téléphone", phone], ["Pays", d.country], ["Ville", d.city], ["Quartier / adresse", d.district], ["Paiement", d.payment]];
-    const td = "style='border:1px solid #ddd;padding:6px'";
-    MailApp.sendEmail({ to: to, subject: "🛒 Nouvelle commande " + number + " – " + fcfa_(total), htmlBody:
-      "<h2>Nouvelle commande " + esc_(number) + "</h2><table style='border-collapse:collapse'><tr><th " + td + ">Produit</th><th " + td + ">Qté</th><th " + td + ">Total</th></tr>" +
-      lines.map(l => "<tr><td " + td + ">" + esc_(l.p.name) + "</td><td " + td + ">" + l.q + "</td><td " + td + ">" + fcfa_(l.total) + "</td></tr>").join("") +
-      "<tr><td " + td + " colspan='2'><b>Total</b></td><td " + td + "><b>" + fcfa_(total) + "</b></td></tr></table><br><table style='border-collapse:collapse'>" +
-      info.map(r => "<tr><td " + td + "><b>" + esc_(r[0]) + "</b></td><td " + td + ">" + esc_(r[1] || "") + "</td></tr>").join("") +
-      "</table><p><a href='https://wa.me/" + phone.replace("+", "") + "'>Écrire au client sur WhatsApp</a> · <a href='" + SITE + "admin.html'>Ouvrir l'admin</a></p>" });
+    const o = { number: number, date: new Date(), name: name, phone: phone, country: String(d.country || ""), city: String(d.city || ""),
+      district: String(d.district || ""), payment: String(d.payment || ""), total: total, lines: lines.map(l => ({ name: l.p.name, q: l.q, unit: l.p.price, total: l.total })) };
+    MailApp.sendEmail({ to: to, name: "Aerosoin – Boutique", subject: "Nouvelle commande " + number + " · " + fcfa_(total) + " · " + name,
+      htmlBody: orderEmail_(o), body: orderText_(o) });
   } catch (err) { console.error("email", err); }
   return { ok: true, number: number, total: total };
 }
@@ -284,9 +327,17 @@ function review_(d) {
     sheet_("Avis").appendRow(["AV-" + Date.now() + "-" + Math.floor(Math.random() * 1000), new Date(), pid, name, phone, rating, comment, "En attente", verified ? "Oui" : "Non"]);
   } finally { lock.releaseLock(); }
   try {
-    MailApp.sendEmail({ to: PropertiesService.getScriptProperties().getProperty("EMAIL"), subject: "⭐ Nouvel avis à valider (" + rating + "/5)",
-      htmlBody: "<p><b>" + esc_(name) + "</b> – " + rating + "/5 sur <b>" + esc_(pid) + "</b>" + (verified ? " (achat vérifié)" : "") + "</p><p>" + esc_(comment) +
-        "</p><p><a href='" + SITE + "admin.html'>Valider ou refuser dans l'admin</a></p>" });
+    const pname = (rows_(sheet_("Produits")).find(r => String(r["ID"]) === pid) || {})["Nom"] || pid;
+    MailApp.sendEmail({ to: PropertiesService.getScriptProperties().getProperty("EMAIL"), name: "Aerosoin – Boutique", subject: "Nouvel avis à valider · " + rating + "/5 · " + pname,
+      body: name + " (" + rating + "/5) sur " + pname + " : " + comment + "\nValider : " + SITE + "admin.html",
+      htmlBody: "<div style='background:#f3f4f6;padding:24px 12px;font-family:Arial,sans-serif'><div style='max-width:560px;margin:auto;background:#fff;border-radius:12px;overflow:hidden'>" +
+        "<div style='background:#0f1b33;padding:18px 24px;color:#fff;font-weight:900;font-size:20px'>AERO<span style='color:#f2b705'>SOIN</span></div><div style='padding:22px 24px'>" +
+        "<div style='font-size:13px;color:#6b7280'>Nouvel avis sur <b style='color:#111827'>" + esc_(pname) + "</b></div>" +
+        "<div style='font-size:26px;color:#ffa41c;margin:8px 0'>" + "★★★★★".slice(0, rating) + "<span style='color:#d1d5db'>" + "★★★★★".slice(0, 5 - rating) + "</span></div>" +
+        "<div style='font-size:15px;color:#111827;background:#f9fafb;border-radius:10px;padding:14px 16px'>« " + esc_(comment) + " »</div>" +
+        "<div style='font-size:13px;color:#6b7280;margin-top:10px'>Par <b>" + esc_(name) + "</b>" + (verified ? " · <span style='color:#c45500;font-weight:700'>Achat vérifié</span>" : "") + "</div>" +
+        "<a href='" + SITE + "admin.html' style='display:inline-block;margin-top:18px;background:#0f1b33;color:#fff;text-decoration:none;font-weight:700;padding:12px 18px;border-radius:8px'>Publier ou refuser</a>" +
+        "</div></div></div>" });
   } catch (err) { console.error("email avis", err); }
   return { ok: true, verified: verified };
 }
