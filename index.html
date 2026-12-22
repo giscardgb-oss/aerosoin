@@ -7,6 +7,16 @@
 <title>Aerosoin – Gadgets utiles, paiement à la livraison au Bénin</title>
 <meta name="description" content="Gadgets utiles pour la maison. Commandez en 1 minute, payez à la livraison. Livraison gratuite à Cotonou et Abomey-Calavi.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Aerosoin">
+<meta property="og:title" content="Aerosoin – Gadgets utiles, paiement à la livraison">
+<meta property="og:description" content="Commandez en 1 minute, payez à la livraison. Livraison gratuite à Cotonou et Abomey-Calavi.">
+<meta property="og:url" content="https://giscardgb-oss.github.io/aerosoin/">
+<meta property="og:image" content="https://giscardgb-oss.github.io/aerosoin/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="fr_FR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://giscardgb-oss.github.io/aerosoin/og.jpg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#0f1b33">
 <style>
@@ -15,6 +25,71 @@
   body { margin:0; font-family:"Amazon Ember", Arial, system-ui, sans-serif; background:var(--bg); color:var(--ink); font-size:15px; }
   a { color:inherit; text-decoration:none; }
   button { font:inherit; cursor:pointer; }
+  /* ---- logo ---- */
+  .logo { display:inline-flex; align-items:center; flex-wrap:wrap; } .logo .mark { width:30px; height:30px; margin-right:7px; border-radius:8px; transition:transform .35s ease; }
+  .logo small { display:none; }
+  .logo:hover .mark { transform:rotate(-8deg) scale(1.08); }
+  /* ---- bannière ---- */
+  .hero { position:relative; margin:12px 14px 0; border-radius:14px; overflow:hidden; background:var(--top); color:#fff; min-height:300px; touch-action:pan-y; }
+  .hero .sl { position:absolute; inset:0; display:grid; grid-template-columns:1.1fr 1fr; align-items:center; gap:20px; padding:28px 44px 44px; opacity:0; visibility:hidden; transition:opacity .6s ease, visibility .6s; }
+  .hero .sl.on { opacity:1; visibility:visible; position:relative; }
+  .hero .sl .tx > * { transform:translateY(16px); opacity:0; transition:transform .6s ease, opacity .6s ease; }
+  .hero .sl.on .tx > * { transform:none; opacity:1; } .hero .sl.on .tx > *:nth-child(2) { transition-delay:.08s; } .hero .sl.on .tx > *:nth-child(3) { transition-delay:.16s; } .hero .sl.on .tx > *:nth-child(4) { transition-delay:.24s; } .hero .sl.on .tx > *:nth-child(5) { transition-delay:.32s; }
+  .hero .kick { display:inline-block; background:rgba(255,255,255,.14); border-radius:99px; padding:5px 12px; font-size:13px; font-weight:700; letter-spacing:.3px; }
+  .hero h2 { font-size:34px; line-height:1.15; margin:12px 0 8px; } .hero p { margin:0 0 14px; color:#d6dbe6; font-size:16px; }
+  .hero .hp { font-size:30px; font-weight:800; color:var(--gold); margin-bottom:14px; } .hero .hp small { font-size:14px; color:#d6dbe6; font-weight:600; }
+  .hero .hb { display:flex; gap:10px; flex-wrap:wrap; } .hero .hb a { padding:12px 20px; border-radius:99px; font-weight:700; transition:transform .15s, box-shadow .15s; }
+  .hero .hb a:hover { transform:translateY(-2px); box-shadow:0 8px 18px rgba(0,0,0,.25); }
+  .hero .hb .h1 { background:var(--yellow); color:#111; } .hero .hb .h2 { background:rgba(255,255,255,.14); color:#fff; border:1px solid rgba(255,255,255,.35); }
+  .hero .pic { justify-self:center; width:min(300px, 100%); aspect-ratio:1; border-radius:22px; overflow:hidden; background:#fff; box-shadow:0 18px 40px rgba(0,0,0,.35); transform:scale(.92) rotate(-2deg); transition:transform .8s cubic-bezier(.2,.8,.2,1); }
+  .hero .sl.on .pic { transform:scale(1) rotate(0); } .hero .pic img { width:100%; height:100%; object-fit:cover; display:block; }
+  .hero .hdots { position:absolute; left:44px; bottom:16px; display:flex; gap:7px; z-index:2; }
+  .hero .hdots button { width:9px; height:9px; border-radius:99px; border:0; padding:0; background:rgba(255,255,255,.4); transition:width .3s, background .3s; }
+  .hero .hdots button.on { width:28px; background:var(--gold); }
+  .hero .harr { position:absolute; top:50%; transform:translateY(-50%); width:40px; height:40px; border-radius:50%; border:0; background:rgba(255,255,255,.16); color:#fff; font-size:22px; z-index:2; transition:background .2s; }
+  .hero .harr:hover { background:rgba(255,255,255,.3); } .hero .harr.p { left:10px; } .hero .harr.n { right:10px; }
+  .hero .bar { position:absolute; left:0; bottom:0; height:3px; background:var(--gold); width:0; z-index:2; }
+  .hero.run .bar { animation:herobar var(--dur, 5s) linear forwards; } .hero:hover .bar { animation-play-state:paused; }
+  @keyframes herobar { to { width:100%; } }
+  @media (max-width:700px) { .hero { margin:10px 8px 0; } .hero .sl { grid-template-columns:1fr; padding:20px 20px 40px; text-align:left; gap:14px; } .hero .pic { width:140px; order:-1; border-radius:16px; } .hero h2 { font-size:24px; } .hero .hp { font-size:24px; } .hero .harr { display:none; } .hero .hdots { left:20px; } .hero p { font-size:14px; } }
+  /* ---- bande de confiance ---- */
+  .trust { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:10px; margin:12px 14px 0; }
+  .trust div { background:#fff; border-radius:10px; padding:12px 14px; display:flex; align-items:center; gap:12px; }
+  .trust i { width:42px; height:42px; flex:none; border-radius:12px; display:grid; place-items:center; font-style:normal; font-size:21px; animation:floaty 3s ease-in-out infinite; }
+  .trust div:nth-child(2) i { animation-delay:.4s; } .trust div:nth-child(3) i { animation-delay:.8s; } .trust div:nth-child(4) i { animation-delay:1.2s; }
+  .trust b { display:block; font-size:14px; } .trust span { font-size:12px; color:var(--muted); }
+  @media (max-width:900px) { .trust { grid-template-columns:1fr 1fr; margin:10px 8px 0; } .trust div { padding:10px; gap:9px; } .trust i { width:36px; height:36px; font-size:18px; } .trust b { font-size:13px; } }
+  /* ---- cartes : 2e photo au survol ---- */
+  .card .im .alt { position:absolute; inset:0; opacity:0; transition:opacity .4s ease, transform .45s ease; }
+  .card:hover .im .alt { opacity:1; }
+  /* ---- photos plein écran ---- */
+  .lb { position:fixed; inset:0; background:rgba(10,14,22,.94); z-index:60; display:flex; flex-direction:column; animation:fadeIn .2s ease; }
+  .lb .lt { flex:1; display:flex; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; } .lb .lt::-webkit-scrollbar { display:none; }
+  .lb .lt div { flex:0 0 100%; scroll-snap-align:center; display:grid; place-items:center; padding:50px 16px 16px; }
+  .lb img { max-width:100%; max-height:100%; object-fit:contain; border-radius:6px; background:#fff; }
+  .lb .x { position:absolute; top:12px; right:12px; width:44px; height:44px; border-radius:50%; border:0; background:rgba(255,255,255,.15); color:#fff; font-size:24px; z-index:2; }
+  .lb .la { position:absolute; top:50%; width:48px; height:48px; border-radius:50%; border:0; background:rgba(255,255,255,.15); color:#fff; font-size:26px; transform:translateY(-50%); z-index:2; }
+  .lb .la.p { left:14px; } .lb .la.n { right:14px; } .lb .lc { color:#cfd5e1; text-align:center; padding:10px 0 18px; font-size:14px; }
+  @media (max-width:700px) { .lb .la { display:none; } }
+  .main-img, .gal .track img { cursor:zoom-in; }
+  .zoomhint { position:absolute; right:10px; bottom:10px; background:rgba(15,17,17,.72); color:#fff; font-size:12px; padding:5px 9px; border-radius:99px; pointer-events:none; }
+  .gal { position:relative; } @media (max-width:980px) { .gal { position:relative !important; top:auto !important; } .zoomhint { bottom:30px; } }
+  @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+  /* ---- FAQ ---- */
+  .faq details { border-bottom:1px solid #e7e7e7; } .faq details:last-child { border-bottom:0; }
+  .faq summary { cursor:pointer; list-style:none; padding:14px 34px 14px 0; font-weight:700; position:relative; }
+  .faq summary::-webkit-details-marker { display:none; }
+  .faq summary::after { content:"+"; position:absolute; right:6px; top:10px; font-size:22px; color:var(--link); transition:transform .25s; }
+  .faq details[open] summary::after { transform:rotate(45deg); }
+  .faq details p { margin:0 0 14px; color:#333; line-height:1.55; animation:fadeUp .3s ease both; }
+  /* ---- barre Commander (téléphone) ---- */
+  .mbar { position:fixed; left:0; right:0; bottom:0; z-index:30; background:#fff; box-shadow:0 -6px 20px rgba(0,0,0,.14); padding:10px 12px calc(10px + env(safe-area-inset-bottom)); display:flex; align-items:center; gap:10px; transform:translateY(110%); transition:transform .3s ease; }
+  .mbar.show { transform:none; }
+  .mbar .mp { flex:1; min-width:0; } .mbar .mp b { font-size:20px; display:block; } .mbar .mp span { font-size:12px; color:var(--muted); display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .mbar .mb { background:var(--orange); border:0; border-radius:99px; padding:12px 20px; font-weight:700; }
+  .mbar .mw { width:46px; height:46px; border-radius:50%; background:var(--wa); display:grid; place-items:center; flex:none; } .mbar .mw svg { width:24px; height:24px; fill:#fff; }
+  @media (min-width:981px) { .mbar { display:none; } }
+  body.has-bar .float { bottom:86px; }
   /* ---- en-tête ---- */
   .top { background:var(--top); color:#fff; display:flex; align-items:center; gap:14px; padding:8px 16px; position:sticky; top:0; z-index:20; }
   .logo { font-weight:900; font-size:24px; letter-spacing:.3px; white-space:nowrap; padding:4px 6px; border:1px solid transparent; border-radius:3px; }
@@ -193,7 +268,7 @@
 </head>
 <body>
 <header class="top">
-  <a class="logo hover" href="#/">AERO<span>SOIN</span><small></small></a>
+  <a class="logo hover" href="#/"><img class="mark" src="favicon.svg" alt="" width="30" height="30">AERO<span>SOIN</span><small></small></a>
   <div class="loc hover"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 21s-7-6.1-7-11a7 7 0 1 1 14 0c0 4.9-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>
     <div>Livrer au<b>Bénin</b></div></div>
   <form class="search" id="search" role="search" onsubmit="return false">
@@ -291,7 +366,7 @@ $("#search").onsubmit = () => { const q = $("#q").value.trim(), c = $("#scat").v
 // ---------- éléments ----------
 function card(p) {
   return `<a class="card" href="#/p/${p.id}">
-    <div class="im"><img src="${esc(p.images[0])}" alt="${esc(p.name)}" loading="lazy">${p.tag ? `<span class="tag">${esc(p.tag)}</span>` : ""}</div>
+    <div class="im"><img src="${esc(p.images[0])}" alt="${esc(p.name)}" loading="lazy">${p.images[1] ? `<img class="alt" src="${esc(p.images[1])}" alt="" loading="lazy">` : ""}${p.tag ? `<span class="tag">${esc(p.tag)}</span>` : ""}</div>
     <span class="nm">${esc(p.name)}</span>
     ${p.reviewCount ? `<span class="rate">${stars(p.rating)}<span class="small" style="color:var(--link)">${p.reviewCount}</span></span>` : ""}
     ${p.price ? price(p.price) : `<span class="ask">Prix sur WhatsApp</span>`}
@@ -312,7 +387,7 @@ function home() {
   const fresh = all.slice().sort((a, b) => (b.order || 0) - (a.order || 0)).slice(0, 4);
   const g4 = (ps, badge) => `<div class="g4">${ps.map(p => `<a href="#/p/${p.id}"><img src="${esc(p.images[0])}" alt="${esc(p.name)}">${badge ? `<span class="badge">${badge(p)}</span>` : ""}</a>`).join("")}</div>`;
   const tile = (cls, href, title, text, body) => `<div class="tile ${cls}"><a href="${href}"><h2>${title}</h2></a>${text ? `<p>${text}</p>` : ""}${body}</div>`;
-  let html = `<div class="tiles">` +
+  let html = heroBlock() + trustBlock() + `<div class="tiles">` +
     tile("t-orange", "#/c/", "Livraison gratuite à Cotonou et Calavi", "Aujourd'hui ou demain, payez à la réception.", g4(firsts)) +
     (gift ? tile("t-pink", `#/p/${gift.id}`, "Idées cadeaux pour les fêtes", esc(gift.name), `<a class="big" href="#/p/${gift.id}"><img src="${esc(gift.images[0])}" alt="${esc(gift.name)}"></a>`) : "") +
     (heat.length ? tile("t-blue", "#/recherche?q=frais", "Spécial chaleur & harmattan", "Air frais, brume, confort.", g4(heat, p => p.price ? fcfa(p.price) : "Prix sur WhatsApp")) : "") +
@@ -328,6 +403,38 @@ function home() {
   return html;
 }
 
+function heroBlock() {
+  const ps = PRODUITS.filter(p => p.price).slice().sort((a, b) => (b.order || 0) - (a.order || 0)).slice(0, 5);
+  if (!ps.length) return "";
+  const bgs = ["linear-gradient(120deg,#0f1b33,#1f3a6b)", "linear-gradient(120deg,#3b1d5e,#7b3fa6)", "linear-gradient(120deg,#0d3b36,#16756b)", "linear-gradient(120deg,#5a1e12,#c2541f)", "linear-gradient(120deg,#13294b,#2563eb)"];
+  return `<section class="hero" id="hero">${ps.map((p, i) => `<div class="sl${i ? "" : " on"}" style="background:${bgs[i % bgs.length]}">
+      <div class="tx"><span class="kick">${p.category ? CAT_ICON(p.category) + " " + esc(p.category) : "✨ Nouveauté"}</span>
+        <h2>${esc(p.name)}</h2>${p.points[0] ? `<p>${esc(p.points[0])}</p>` : ""}
+        <div class="hp">${fcfa(p.price)} <small>· payé à la livraison</small></div>
+        <div class="hb"><a class="h1" href="#/p/${p.id}">Voir le produit</a><a class="h2" href="${wa(`Bonjour Aerosoin, je veux commander : ${p.name} (${fcfa(p.price)}).`)}" target="_blank">Commander sur WhatsApp</a></div></div>
+      <a class="pic" href="#/p/${p.id}"><img src="${esc(p.images[0])}" alt="${esc(p.name)}"></a></div>`).join("")}
+    ${ps.length > 1 ? `<button class="harr p" aria-label="Précédent">‹</button><button class="harr n" aria-label="Suivant">›</button><div class="hdots">${ps.map((_, i) => `<button aria-label="Diapo ${i + 1}" class="${i ? "" : "on"}"></button>`).join("")}</div><div class="bar"></div>` : ""}</section>`;
+}
+let heroTimer = null;
+function wireHero() {
+  clearTimeout(heroTimer);
+  const h = $("#hero"); if (!h) return;
+  const sl = [...h.querySelectorAll(".sl")], dots = [...h.querySelectorAll(".hdots button")]; if (sl.length < 2) return;
+  let i = 0, paused = false; const DUR = 5000; h.style.setProperty("--dur", DUR + "ms");
+  const show = n => { i = (n + sl.length) % sl.length; sl.forEach((s, k) => s.classList.toggle("on", k === i)); dots.forEach((d, k) => d.classList.toggle("on", k === i)); h.classList.remove("run"); void h.offsetWidth; h.classList.add("run"); next(); };
+  const next = () => { clearTimeout(heroTimer); heroTimer = setTimeout(() => { if (!document.body.contains(h)) return; if (paused) return next(); show(i + 1); }, DUR); };
+  h.onmouseenter = () => paused = true; h.onmouseleave = () => paused = false;
+  h.querySelector(".harr.p").onclick = () => show(i - 1); h.querySelector(".harr.n").onclick = () => show(i + 1);
+  dots.forEach((d, k) => d.onclick = () => show(k));
+  let x0 = null; h.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; }, { passive: true });
+  h.addEventListener("touchend", e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) show(i + (dx < 0 ? 1 : -1)); x0 = null; });
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  show(0);
+}
+function trustBlock() {
+  const it = [["💵", "#fff4d6", "Paiement à la livraison", "Payez à la réception"], ["🚚", "#e3f3ff", "Livraison gratuite", "Cotonou et Abomey-Calavi"], ["⚡", "#ffe9e0", "Aujourd'hui ou demain", "Dans le Grand Cotonou"], ["💬", "#e3f8ea", "Service client WhatsApp", "01 52 72 37 78"]];
+  return `<section class="trust">${it.map(([e, c, t, s]) => `<div><i style="background:${c}">${e}</i><span><b>${t}</b><span>${s}</span></span></div>`).join("")}</section>`;
+}
 function catTiles() {
   const cs = cats(); if (!cs.length) return "";
   return `<div class="cats">${cs.map(c => { const ps = PRODUITS.filter(p => p.category === c);
@@ -349,6 +456,7 @@ function productPage(p) {
       <img class="main-img" id="mainImg" src="${esc(p.images[0])}" alt="${esc(p.name)}">
       <div class="track" id="track">${p.images.map(u => `<img src="${esc(u)}" alt="${esc(p.name)}">`).join("")}</div>
       <div class="dots" id="dots">1 / ${p.images.length}</div>
+      <span class="zoomhint">🔍 Agrandir</span>
     </div>
     <div class="info">
       <a class="small" style="color:var(--link)" href="#/c/${encodeURIComponent(p.category || "")}">${p.category ? "Voir tous les produits " + esc(p.category) : "Voir tous nos produits"}</a>
@@ -380,10 +488,48 @@ function productPage(p) {
         <a class="btn wa" href="${wa("Bonjour Aerosoin, je veux le prix du produit : " + p.name + ".")}" target="_blank">Demander le prix sur WhatsApp</a>`}
     </div>
   </div>
+  ${faqBlock(p)}
   ${reviewsBlock(p)}
   ${related.length ? `<section class="panel"><h2>Produits liés à cet article</h2><div class="row">${related.map(card).join("")}</div></section>` : ""}`;
 }
 
+function faqBlock(p) {
+  const qa = [
+    ["Quand vais-je être livré ?", "À Cotonou et Abomey-Calavi : aujourd'hui ou demain, et la livraison est gratuite. Dans les autres villes du Bénin : envoi par agence en 24 à 72 h, les frais d'envoi sont à votre charge."],
+    ["Comment je paie ?", "Au Bénin, vous payez seulement à la livraison, quand vous recevez le produit. Pour une livraison hors du Bénin, le paiement se fait avant l'envoi et se confirme avec nous sur WhatsApp."],
+    ["Comment commander ?", "Cliquez sur « Acheter maintenant », indiquez votre nom, votre numéro et votre adresse, puis validez : c'est fait en 1 minute. Vous préférez ? Cliquez sur « Commander sur WhatsApp » et écrivez-nous directement."],
+    ["Y a-t-il une remise si j'en prends plusieurs ?", "Oui : à partir de 2 articles du même produit, vous avez 500 FCFA de remise."],
+    ["J'ai une autre question sur ce produit", `Écrivez-nous sur <a style="color:var(--link)" href="${wa("Bonjour Aerosoin, j'ai une question sur : " + p.name)}" target="_blank">WhatsApp au 01 52 72 37 78</a>, nous répondons vite.`]];
+  return `<section class="panel faq"><h2>Questions fréquentes</h2>${qa.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</section>`;
+}
+function openLightbox(imgs, start, name) {
+  document.querySelectorAll(".lb").forEach(x => x.remove());
+  const d = document.createElement("div"); d.className = "lb";
+  d.innerHTML = `<button class="x" aria-label="Fermer">×</button>${imgs.length > 1 ? `<button class="la p" aria-label="Précédente">‹</button><button class="la n" aria-label="Suivante">›</button>` : ""}
+    <div class="lt">${imgs.map(u => `<div><img src="${esc(u)}" alt="${esc(name)}"></div>`).join("")}</div><div class="lc">1 / ${imgs.length}</div>`;
+  document.body.append(d); document.body.style.overflow = "hidden";
+  const t = d.querySelector(".lt"), lc = d.querySelector(".lc"), go = k => t.scrollTo({ left: k * t.clientWidth, behavior: "smooth" });
+  requestAnimationFrame(() => { t.scrollLeft = start * t.clientWidth; lc.textContent = start + 1 + " / " + imgs.length; });
+  t.onscroll = () => lc.textContent = Math.round(t.scrollLeft / t.clientWidth) + 1 + " / " + imgs.length;
+  const cur = () => Math.round(t.scrollLeft / t.clientWidth);
+  const close = () => { d.remove(); document.body.style.overflow = ""; removeEventListener("keydown", key); };
+  const key = e => { if (e.key === "Escape") close(); if (e.key === "ArrowRight") go(Math.min(imgs.length - 1, cur() + 1)); if (e.key === "ArrowLeft") go(Math.max(0, cur() - 1)); };
+  addEventListener("keydown", key);
+  d.querySelector(".x").onclick = close; d.onclick = e => { if (e.target === d || e.target.parentElement === t) close(); };
+  if (imgs.length > 1) { d.querySelector(".la.p").onclick = () => go(Math.max(0, cur() - 1)); d.querySelector(".la.n").onclick = () => go(Math.min(imgs.length - 1, cur() + 1)); }
+}
+function mobileBar(p) {
+  document.querySelectorAll(".mbar").forEach(x => x.remove()); document.body.classList.remove("has-bar");
+  if (!p.price) return;
+  const b = document.createElement("div"); b.className = "mbar";
+  b.innerHTML = `<div class="mp"><b>${fcfa(p.price)}</b><span>Paiement à la livraison · ${esc(p.name)}</span></div><button class="mb">Acheter</button>
+    <a class="mw" target="_blank" aria-label="Commander sur WhatsApp" href="${wa(`Bonjour Aerosoin, je souhaite commander :\n• ${p.name} × 1 : ${fcfa(p.price)}\nPaiement à la livraison. Merci de me recontacter.`)}"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm4.5 12.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2c.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg></a>`;
+  document.body.append(b); document.body.classList.add("has-bar");
+  b.querySelector(".mb").onclick = () => { addToCart(p.id, +($("#qty") ? $("#qty").value : 1)); location.hash = "#/panier"; };
+  const box = $(".buy");
+  if (box && "IntersectionObserver" in window) new IntersectionObserver(([e]) => b.classList.toggle("show", !e.isIntersecting && e.boundingClientRect.top < 0 || !e.isIntersecting && e.boundingClientRect.top > innerHeight), { threshold: 0 }).observe(box);
+  else b.classList.add("show");
+}
 function reviewsBlock(p) {
   const rs = p.reviews || [], n = rs.length;
   const pct = k => n ? Math.round(rs.filter(x => x.rating === k).length / n * 100) : 0;
@@ -590,7 +736,7 @@ function track(h) {
 }
 
 function render() {
-  document.querySelectorAll(".toast, .drawer").forEach(t => t.remove());
+  document.querySelectorAll(".toast, .drawer, .mbar, .lb").forEach(t => t.remove()); document.body.classList.remove("has-bar"); document.body.style.overflow = "";
   let h = location.hash || "#/";
   if (!/^#[a-z0-9-]+$/.test(h)) track(h);
   if (/^#[a-z0-9-]+$/.test(h) && byId(h.slice(1))) { location.replace("#/p/" + h.slice(1)); return; }
@@ -604,6 +750,9 @@ function render() {
       const main = $("#mainImg");
       document.querySelectorAll(".thumbs img").forEach(t => { const show = () => { main.src = p.images[+t.dataset.i]; document.querySelectorAll(".thumbs img").forEach(x => x.classList.toggle("on", x === t)); }; t.onmouseenter = show; t.onclick = show; });
       wireReview(p);
+      $("#mainImg").onclick = () => openLightbox(p.images, Math.max(0, p.images.indexOf($("#mainImg").getAttribute("src"))), p.name);
+      document.querySelectorAll("#track img").forEach((im, k) => im.onclick = () => openLightbox(p.images, k, p.name));
+      mobileBar(p);
       const tr = $("#track"); tr.onscroll = () => { $("#dots").textContent = Math.round(tr.scrollLeft / tr.clientWidth) + 1 + " / " + p.images.length; };
       if (p.price) {
         $("#addBtn").onclick = () => { const q = +$("#qty").value; addToCart(p.id, q); const im = [...document.querySelectorAll(".main-img, #track img")].find(x => x.offsetWidth); flyToCart(im); setTimeout(() => toast(p, q), 500); };
@@ -629,7 +778,7 @@ function render() {
     const ps = PRODUITS.filter(p => (!c || p.category === c) && words.every(w => norm([p.name, p.tag, p.category, ...p.points].join(" ")).includes(w)));
     $("#q").value = q; $("#scat").value = c;
     v.innerHTML = listing(q ? `Résultats pour « ${q} »` : (c || "Tous nos produits"), ps, `${ps.length} résultat${ps.length > 1 ? "s" : ""}`);
-  } else v.innerHTML = home();
+  } else { v.innerHTML = home(); wireHero(); }
   document.title = title;
   v.classList.remove("enter"); void v.offsetWidth; v.classList.add("enter");
   reveal();
