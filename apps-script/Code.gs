@@ -132,6 +132,7 @@ function doPost(e) {
       case "setReview": return json_(setReview_(d.id, d.status));
       case "deleteReview": return json_(deleteReview_(d.id));
       case "setStatus": return json_(setStatus_(d.number, d.status));
+      case "deleteOrder": return json_(deleteOrder_(d.number));
       case "saveProduct": return json_(saveProduct_(d.product));
       case "deleteProduct": return json_(deleteProduct_(d.id));
       case "upload": return json_(upload_(d));
@@ -239,6 +240,13 @@ function setStatus_(number, status) {
   if (!rs.length) return { ok: false, error: "Commande introuvable" };
   rs.forEach(r => sh.getRange(r._row, O_COLS.indexOf("Statut") + 1).setValue(status));
   return { ok: true };
+}
+
+function deleteOrder_(number) {
+  const sh = sheet_("Commandes"), rs = rows_(sh).filter(x => String(x["Numéro"]) === String(number));
+  if (!rs.length) return { ok: false, error: "Commande introuvable" };
+  rs.map(r => r._row).sort((a, b) => b - a).forEach(n => sh.deleteRow(n));
+  return { ok: true, deleted: rs.length };
 }
 
 // ---------- produits ----------
