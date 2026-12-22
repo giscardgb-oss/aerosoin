@@ -244,7 +244,7 @@ $("#reload").onclick = () => load(true);
 function logout() { CODE = ""; store.del("aero_code"); $("#app").hidden = true; $("#login").hidden = false; }
 async function start() { $("#login").hidden = true; $("#app").hidden = false; await load(); }
 async function load(msg) {
-  try { const d = await call("data"); DATA = { products: d.products, orders: d.orders, reviews: d.reviews || [] }; renderAll(); if (msg) toast("Données à jour"); }
+  try { const d = await call("data"); DATA = { products: d.products, orders: d.orders, reviews: d.reviews || [], visits: d.visits }; renderAll(); if (msg) toast("Données à jour"); }
   catch (e) { toast(e.message); }
 }
 function go(t) {
@@ -294,6 +294,51 @@ function delta(cur, prev) {
   const p = Math.round((cur - prev) / Math.abs(prev) * 100);
   return `<span class="delta ${p > 0 ? "up" : p < 0 ? "down" : "flat"}">${p > 0 ? "▲" : p < 0 ? "▼" : "—"} ${Math.abs(p)} % vs période précédente</span>`;
 }
+const SRC_ORDER = ["TikTok", "Facebook", "Instagram", "WhatsApp", "Google", "Direct"];
+function vstats([a, b]) {
+  const rows = (DATA.visits || []).filter(v => v[0] >= a && v[0] < b + 1);
+  const first = new Map(); for (const v of rows) if (!first.has(v[1])) first.set(v[1], v);
+  const src = {}, dev = {}, prod = {};
+  for (const v of first.values()) { src[v[4] || "Direct"] = (src[v[4] || "Direct"] || 0) + 1; dev[v[5]] = (dev[v[5]] || 0) + 1; }
+  const seen = new Set(); for (const v of rows) if (v[2] === "produit" && v[3]) { const k = v[1] + "|" + v[3]; if (!seen.has(k)) { seen.add(k); prod[v[3]] = (prod[v[3]] || 0) + 1; } }
+  return { rows, visitors: first.size, views: rows.length, prodViews: rows.filter(v => v[2] === "produit").length, carts: new Set(rows.filter(v => v[2] === "panier").map(v => v[1])).size, src, dev, prod };
+}
+function visitsBlock(r, pr, s, byMonth) {
+  if (!DATA.visits) return `<div class="card pad" style="margin-top:14px"><h3>Visites du site</h3><p class="sub" style="margin:0">Le comptage des visites démarre dès que la nouvelle version du programme Google est installée. Les chiffres apparaîtront ici.</p></div>`;
+  const v = vstats(r), pv = pr ? vstats(pr) : null, conv = v.visitors ? s.gs.length / v.visitors * 100 : 0;
+  const kpi = (ic, label, val, d, color) => `<div class="card kpi"><div class="top">${label}<span class="badge" style="${color || ""}">${icon(ic)}</span></div><b>${val}</b>${d || '<span class="delta flat">&nbsp;</span>'}</div>`;
+  const srcs = Object.entries(v.src).sort((x, y) => y[1] - x[1]), smax = Math.max(1, ...srcs.map(x => x[1]));
+  const prods = Object.entries(v.prod).sort((x, y) => y[1] - x[1]).slice(0, 5), pmax = Math.max(1, ...prods.map(x => x[1]));
+  const pname = id => (DATA.products.find(p => p.id === id) || { name: id }).name;
+  const mob = v.dev.Mobile || 0, tot = v.visitors || 1;
+  return `
+    <h2 style="margin:26px 0 10px;font-size:18px">Visites du site${period === "all" ? ' <span class="muted small" style="font-weight:500">(90 derniers jours)</span>' : ""}</h2>
+    <div class="grid kpis">
+      ${kpi("eye", "Visiteurs", fmt(v.visitors), pv && delta(v.visitors, pv.visitors), "background:#e8f1ff;color:#1f6feb")}
+      ${kpi("list", "Pages vues", fmt(v.views), pv && delta(v.views, pv.views), "background:#eef0f4;color:#374151")}
+      ${kpi("box", "Fiches produit vues", fmt(v.prodViews), `<span class="delta flat">${v.carts} visiteur(s) ont ouvert le panier</span>`, "background:var(--amber-soft);color:var(--amber)")}
+      ${kpi("trend", "Taux de commande", (conv ? conv.toFixed(conv < 10 ? 1 : 0) : 0) + " %", `<span class="delta flat">${s.gs.length} commande(s) pour ${fmt(v.visitors)} visiteur(s)</span>`, "background:var(--green-soft);color:#0b7a43")}
+    </div>
+    <div class="grid two" style="margin-top:14px">
+      <div class="card pad"><h3>Visiteurs ${byMonth ? "par mois" : "par jour"}</h3><p class="sub">Chaque personne est comptée une fois par jour.</p>
+        <div class="chart" id="vchart">${chart(vseries(r, byMonth), byMonth, "Pas encore de visite sur cette période.", "Visiteurs")}<div class="tip" id="vtip"></div></div></div>
+      <div class="card pad"><h3>D'où viennent tes visiteurs</h3><p class="sub">${fmt(mob)} sur téléphone · ${fmt(v.visitors - mob)} sur ordinateur</p>
+        ${srcs.length ? srcs.slice(0, 6).map(([k, n]) => `<div class="hbar"><span>${esc(k)}</span><b>${n} <span class="muted small">(${Math.round(n / tot * 100)} %)</span></b><div class="track"><div class="fill" style="width:${n / smax * 100}%"></div></div></div>`).join("") : `<p class="muted small">Pas encore de visite.</p>`}
+        <h3 style="margin-top:18px">Produits les plus regardés</h3>
+        ${prods.length ? prods.map(([k, n]) => `<div class="hbar"><span>${esc(pname(k))}</span><b>${n}</b><div class="track"><div class="fill" style="width:${n / pmax * 100}%"></div></div></div>`).join("") : `<p class="muted small">Aucune fiche produit vue sur la période.</p>`}
+      </div>
+    </div>`;
+}
+function vseries(r, byMonth) {
+  const b = new Map(), seen = new Set();
+  if (!byMonth) { const days = Math.min(92, Math.ceil((r[1] - r[0]) / DAY)); for (let i = days - 1; i >= 0; i--) b.set(new Date(r[1] - i * DAY).toISOString().slice(0, 10), 0); }
+  for (const v of (DATA.visits || [])) {
+    if (v[0] < r[0] || v[0] > r[1]) continue;
+    const day = new Date(v[0]).toISOString().slice(0, 10), k = byMonth ? day.slice(0, 7) : day, id = day + v[1];
+    if (seen.has(id) || (!byMonth && !b.has(k))) continue; seen.add(id); b.set(k, (b.get(k) || 0) + 1);
+  }
+  return [...b.entries()].sort((x, y) => x[0].localeCompare(y[0]));
+}
 function renderDash() {
   const r = range(period), s = stats(r), pr = prevRange(period), ps = pr ? stats(pr) : null;
   const avg = s.livG.length ? s.ca / s.livG.length : 0, rate = s.gs.length ? Math.round(s.livG.length / s.gs.length * 100) : 0;
@@ -319,6 +364,8 @@ function renderDash() {
       ${kpi("cart", "Commandes", s.gs.length, ps && delta(s.gs.length, ps.gs.length), "background:var(--amber-soft);color:var(--amber)")}
       ${kpi("check", "Taux de livraison", rate + " %", `<span class="delta flat">${s.livG.length} livrées · panier moyen ${avg ? fcfa(avg) : "–"}</span>`, "background:#f3e8ff;color:#7e22ce")}
     </div>
+    ${visitsBlock(r, pr, s, byMonth)}
+    <h2 style="margin:26px 0 10px;font-size:18px">Ventes</h2>
     <div class="grid two" style="margin-top:14px">
       <div class="card pad"><h3>Ventes livrées ${byMonth ? "par mois" : "par jour"}</h3><p class="sub">Montant des commandes passées en « Livrée ».</p>
         <div class="chart" id="chart">${chart(series, byMonth)}<div class="tip" id="tip"></div></div></div>
@@ -346,10 +393,11 @@ function renderDash() {
   $("#deliv").onchange = e => { delivCost = Math.max(0, Number(e.target.value) || 0); store.set("aero_deliv", delivCost); renderDash(); };
   document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { if (b.dataset.f) statusFilter = b.dataset.f; renderOrders(); go(b.dataset.go); });
   wireChart(series, byMonth);
+  wireChart(vseries(r, byMonth), byMonth, "#vchart", "#vtip", n => n + " visiteur" + (n > 1 ? "s" : ""));
 }
 // histogramme : une seule série, barres fines arrondies, info-bulle au survol
-function chart(series, byMonth) {
-  if (!series.some(x => x[1])) return `<div class="empty" style="padding-top:80px">Aucune vente livrée sur cette période.</div>`;
+function chart(series, byMonth, empty = "Aucune vente livrée sur cette période.", label = "Ventes livrées") {
+  if (!series.some(x => x[1])) return `<div class="empty" style="padding-top:80px">${empty}</div>`;
   const W = 600, H = 200, L = 46, B = 22, n = series.length, max = Math.max(...series.map(x => x[1]));
   const nice = Math.pow(10, Math.floor(Math.log10(max))), top = Math.ceil(max / nice) * nice, bw = (W - L) / n;
   const y = v => (H - B) - v / top * (H - B - 8);
@@ -362,14 +410,14 @@ function chart(series, byMonth) {
     if (i % every === 0) g += `<text x="${x + w / 2}" y="${H - 6}" text-anchor="middle" font-size="11" fill="#9ca3af">${byMonth ? k.slice(5) + "/" + k.slice(2, 4) : k.slice(8) + "/" + k.slice(5, 7)}</text>`;
     g += `<rect class="hit" data-i="${i}" x="${L + i * bw}" y="0" width="${bw}" height="${H - B}" fill="transparent"/>`;
   });
-  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Ventes livrées">${g}</svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${label}">${g}</svg>`;
 }
-function wireChart(series, byMonth) {
-  const tip = $("#tip"), box = $("#chart"); if (!tip) return;
+function wireChart(series, byMonth, boxSel = "#chart", tipSel = "#tip", show = fcfa) {
+  const tip = $(tipSel), box = $(boxSel); if (!tip || !box) return;
   box.querySelectorAll(".hit").forEach(h => {
     h.onmouseenter = () => {
       const [k, v] = series[+h.dataset.i], rb = h.getBoundingClientRect(), cb = box.getBoundingClientRect();
-      tip.innerHTML = `<b>${fcfa(v)}</b>${byMonth ? k : new Date(k).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" })}`;
+      tip.innerHTML = `<b>${show(v)}</b>${byMonth ? k : new Date(k).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" })}`;
       tip.style.left = rb.left - cb.left + rb.width / 2 + "px"; tip.style.top = "30px"; tip.style.opacity = 1; h.setAttribute("fill", "rgba(37,125,224,.08)");
     };
     h.onmouseleave = () => { tip.style.opacity = 0; h.setAttribute("fill", "transparent"); };

@@ -11,6 +11,8 @@ const O_COLS = ["Numéro", "Date", "Statut", "Produit ID", "Produit", "Quantité
 const STATUTS = ["Nouvelle", "Confirmée", "Livrée", "Annulée", "Injoignable"];
 const R_COLS = ["ID", "Date", "Produit ID", "Nom", "Téléphone", "Note", "Commentaire", "Statut", "Achat vérifié"];
 const R_STATUTS = ["En attente", "Publié", "Refusé"];
+const V_COLS = ["Date", "Visiteur", "Page", "Produit ID", "Source", "Appareil"];
+const V_PAGES = ["accueil", "produit", "categorie", "recherche", "panier", "merci"];
 
 // ---------- menu et installation ----------
 function onOpen() {
@@ -25,6 +27,7 @@ function installer() {
   const p = ensureSheet_(ss, "Produits", P_COLS);
   ensureSheet_(ss, "Commandes", O_COLS);
   ensureSheet_(ss, "Avis", R_COLS);
+  ensureSheet_(ss, "Visites", V_COLS);
   const c = ss.getSheetByName("Commandes");
   c.getRange(2, 3, c.getMaxRows() - 1, 1).setDataValidation(
     SpreadsheetApp.newDataValidation().requireValueInList(STATUTS, true).build());
@@ -76,6 +79,7 @@ function seedProducts_(sh) {
 // ---------- mise à niveau automatique ----------
 function upgrade_() {
   if (!sheet_("Avis") && sheet_("Produits")) ensureSheet_(SpreadsheetApp.getActive(), "Avis", R_COLS);
+  if (!sheet_("Visites") && sheet_("Produits")) ensureSheet_(SpreadsheetApp.getActive(), "Visites", V_COLS);
   const sh = sheet_("Produits");
   if (!sh || sh.getLastColumn() >= P_COLS.length) return;
   sh.getRange(1, 1, 1, P_COLS.length).setValues([P_COLS]).setFontWeight("bold").setBackground("#0f2147").setFontColor("#ffffff");
@@ -124,11 +128,12 @@ function doPost(e) {
   try {
     if (d.action === "order") return json_(order_(d));
     if (d.action === "review") return json_(review_(d));
+    if (d.action === "visit") return json_(visit_(d));
     const code = PropertiesService.getScriptProperties().getProperty("ADMIN_CODE");
     if (!code || d.code !== code) return json_({ ok: false, error: "Code admin incorrect", auth: false });
     switch (d.action) {
       case "login": return json_({ ok: true });
-      case "data": return json_({ ok: true, products: rows_(sheet_("Produits")).map(r => product_(r, true)), orders: orders_(), reviews: allReviews_() });
+      case "data": return json_({ ok: true, products: rows_(sheet_("Produits")).map(r => product_(r, true)), orders: orders_(), reviews: allReviews_(), visits: visits_() });
       case "setReview": return json_(setReview_(d.id, d.status));
       case "deleteReview": return json_(deleteReview_(d.id));
       case "setStatus": return json_(setStatus_(d.number, d.status));
@@ -247,6 +252,22 @@ function deleteOrder_(number) {
   if (!rs.length) return { ok: false, error: "Commande introuvable" };
   rs.map(r => r._row).sort((a, b) => b - a).forEach(n => sh.deleteRow(n));
   return { ok: true, deleted: rs.length };
+}
+
+// ---------- visites ----------
+function visit_(d) {
+  const page = V_PAGES.indexOf(d.page) >= 0 ? d.page : "accueil", cut = (s, n) => String(s || "").replace(/[\r\n\t]/g, " ").slice(0, n);
+  sheet_("Visites").appendRow([new Date(), cut(d.visitor, 40), page, page === "produit" ? cut(d.productId, 80) : "", cut(d.source, 30) || "Direct", d.device === "Ordinateur" ? "Ordinateur" : "Mobile"]);
+  return { ok: true };
+}
+// 90 derniers jours, au format compact [date, visiteur, page, produit, source, appareil]
+function visits_() {
+  const sh = sheet_("Visites"); if (!sh) return [];
+  const last = sh.getLastRow(); if (last < 2) return [];
+  const from = Math.max(2, last - 30000 + 1), since = Date.now() - 90 * 86400000;
+  return sh.getRange(from, 1, last - from + 1, V_COLS.length).getValues()
+    .filter(r => r[0] && typeof r[0].getTime === "function" && r[0].getTime() >= since)
+    .map(r => [r[0].getTime(), String(r[1]), String(r[2]), String(r[3]), String(r[4]), String(r[5])]);
 }
 
 // ---------- produits ----------

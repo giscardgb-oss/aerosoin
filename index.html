@@ -538,9 +538,33 @@ function toast(p, q) {
 }
 
 // ---------- routeur ----------
+// ---- mesure d'audience (anonyme) : une ligne par page vue dans l'onglet « Visites » ----
+const SOURCE = (() => {
+  try { const k = sessionStorage.getItem("aero_src"); if (k) return k; } catch {}
+  const ua = navigator.userAgent, u = new URLSearchParams(location.search), ref = (() => { try { return new URL(document.referrer).hostname; } catch { return ""; } })();
+  let s = u.get("utm_source") || u.get("src") || "";
+  if (!s) s = /musical_ly|TikTok|Bytedance/i.test(ua) || /tiktok/.test(ref) ? "TikTok" : /Instagram/i.test(ua) || /instagram/.test(ref) ? "Instagram"
+    : /FBAN|FBAV|FB_IAB|FBIOS/i.test(ua) || /facebook|fb\.com/.test(ref) ? "Facebook" : /whatsapp|wa\.me|l\.wl\.co/.test(ref) ? "WhatsApp"
+    : /google\./.test(ref) ? "Google" : ref && !ref.endsWith("github.io") ? ref.replace(/^www\./, "") : "Direct";
+  s = s.charAt(0).toUpperCase() + s.slice(1);
+  try { sessionStorage.setItem("aero_src", s); } catch {}
+  return s;
+})();
+let lastTracked = null;
+function track(h) {
+  if (!API || h === lastTracked) return; lastTracked = h;
+  try { if (localStorage.getItem("aero_code")) return; } catch {}   // tes propres visites (admin connecté) ne comptent pas
+  let vid = store.get("aero_vid"); if (!vid) { vid = Math.random().toString(36).slice(2, 10) + Date.now().toString(36); store.set("aero_vid", vid); }
+  const page = h.startsWith("#/p/") ? "produit" : h.startsWith("#/panier") ? "panier" : h.startsWith("#/merci") ? "merci" : h.startsWith("#/c/") ? "categorie" : h.startsWith("#/recherche") ? "recherche" : "accueil";
+  const body = JSON.stringify({ action: "visit", visitor: vid, page, productId: page === "produit" ? decodeURIComponent(h.slice(4)) : "", source: SOURCE,
+    device: /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? "Mobile" : "Ordinateur" });
+  try { if (!(navigator.sendBeacon && navigator.sendBeacon(API, new Blob([body], { type: "text/plain" })))) fetch(API, { method: "POST", body, keepalive: true }).catch(() => {}); } catch {}
+}
+
 function render() {
   document.querySelectorAll(".toast, .drawer").forEach(t => t.remove());
   let h = location.hash || "#/";
+  if (!/^#[a-z0-9-]+$/.test(h)) track(h);
   if (/^#[a-z0-9-]+$/.test(h) && byId(h.slice(1))) { location.replace("#/p/" + h.slice(1)); return; }
   const v = $("#view"); let title = "Aerosoin – Gadgets utiles, paiement à la livraison au Bénin";
   if (h.startsWith("#/p/")) {
