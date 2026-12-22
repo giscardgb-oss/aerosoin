@@ -460,6 +460,7 @@ function editProduct(p) {
           <div class="drop" id="drop">${icon("img")}<div style="margin-top:6px"><b>Glisse tes photos ici</b> ou clique pour choisir</div><div class="small">JPG ou PNG · la première est la photo principale</div></div>
           <input type="file" id="pf" accept="image/*" multiple hidden>
           <div class="photos" id="photos"></div><div class="err" id="upErr"></div>
+          <div style="display:flex;gap:8px"><div class="in" style="flex:1"><input id="purl" placeholder="…ou colle le lien d'une photo (https://…)"></div><button type="button" class="btn ghost" id="addUrl">Ajouter</button></div>
         </div>
         <div class="card sect"><h3>${icon("list")}Description</h3>
           <div class="f"><span>Points forts</span><small>Une phrase courte par point : ce que le produit fait pour le client.</small></div>
@@ -516,6 +517,12 @@ function editProduct(p) {
   drop.ondragover = e => { e.preventDefault(); drop.classList.add("over"); };
   drop.ondragleave = () => drop.classList.remove("over");
   drop.ondrop = e => { e.preventDefault(); drop.classList.remove("over"); upload([...e.dataTransfer.files]); };
+  $("#addUrl").onclick = () => {
+    const u = $("#purl").value.trim();
+    if (!/^https:\/\/\S+$/.test(u)) { $("#upErr").textContent = "Colle un lien qui commence par https://"; return; }
+    $("#upErr").textContent = ""; p.images.push(u); $("#purl").value = ""; photos(); preview();
+  };
+  $("#purl").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); $("#addUrl").click(); } };
   $("#back").onclick = $("#cancel").onclick = () => renderProducts();
   $("#save").onclick = async () => {
     const v = val(), err = $("#saveErr");
