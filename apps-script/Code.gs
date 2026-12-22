@@ -5,7 +5,7 @@
  */
 
 const SITE = "https://giscardgb-oss.github.io/aerosoin/";
-const P_COLS = ["ID", "Nom", "Prix", "Coût d'achat", "Actif", "Étiquette", "Points forts", "Note", "Photos", "Ordre"];
+const P_COLS = ["ID", "Nom", "Prix", "Coût d'achat", "Actif", "Étiquette", "Points forts", "Note", "Photos", "Ordre", "Catégorie"];
 const O_COLS = ["Numéro", "Date", "Statut", "Produit ID", "Produit", "Quantité", "Prix unitaire", "Total", "Coût unitaire",
   "Nom", "Téléphone", "Pays", "Ville", "Quartier", "Paiement", "Source", "Note"];
 const STATUTS = ["Nouvelle", "Confirmée", "Livrée", "Annulée", "Injoignable"];
@@ -56,18 +56,27 @@ function seedProducts_(sh) {
     ["mini-climatiseur", "Mini climatiseur & humidificateur portable USB", 7500, 3000, true, "Spécial chaleur",
       "Air frais + brume fraîche devant vous\nGlaçons et eau dans le réservoir, et c'est prêt\nBranché en USB : prise, ordinateur ou power bank\nPlusieurs vitesses, poignée de transport",
       "Il rafraîchit l'air devant vous : ce n'est pas un climatiseur de pièce.",
-      [1, 2, 3].map(i => img("mini-climatiseur-" + i + ".jpg")).join("\n"), 1],
+      [1, 2, 3].map(i => img("mini-climatiseur-" + i + ".jpg")).join("\n"), 1, "Électroménager"],
     ["ampoule-led-rgb", "Ampoule LED couleurs avec télécommande – 9 W", 5000, 900, true, "Nouveau",
       "Changez la couleur de la pièce en un clic\nTélécommande incluse : couleurs, blanc, luminosité\nSe visse comme une ampoule normale (culot E27)\nBasse consommation : 9 W",
-      "", [1, 2, 3, 4].map(i => img("ampoule-led-rgb-" + i + ".jpg")).join("\n"), 2],
+      "", [1, 2, 3, 4].map(i => img("ampoule-led-rgb-" + i + ".jpg")).join("\n"), 2, "Maison"],
     ["bain-de-pieds", "Bain de pieds massant pliable", "", "", true, "Idée cadeau",
       "Bulles et rouleaux de massage\nSe plie à plat pour le rangement\nUn moment de détente après la journée",
-      "", [1, 2, 3].map(i => img("bain-de-pieds-" + i + ".jpg")).join("\n"), 3],
+      "", [1, 2, 3].map(i => img("bain-de-pieds-" + i + ".jpg")).join("\n"), 3, "Bien-être"],
     ["mini-humidificateur", "Mini humidificateur USB avec veilleuse", "", "", true, "Spécial harmattan",
       "Brume fine contre l'air sec\nVeilleuse douce pour la nuit\nBranché en USB, tient dans la main",
-      "Utilisez de l'eau propre uniquement.", [1, 2, 3].map(i => img("mini-humidificateur-" + i + ".jpg")).join("\n"), 4],
+      "Utilisez de l'eau propre uniquement.", [1, 2, 3].map(i => img("mini-humidificateur-" + i + ".jpg")).join("\n"), 4, "Maison"],
   ];
   sh.getRange(2, 1, rows.length, P_COLS.length).setValues(rows);
+}
+
+// ---------- mise à niveau automatique ----------
+function upgrade_() {
+  const sh = sheet_("Produits");
+  if (!sh || sh.getLastColumn() >= P_COLS.length) return;
+  sh.getRange(1, 1, 1, P_COLS.length).setValues([P_COLS]).setFontWeight("bold").setBackground("#0f2147").setFontColor("#ffffff");
+  const cats = { "mini-climatiseur": "Électroménager", "ampoule-led-rgb": "Maison", "bain-de-pieds": "Bien-être", "mini-humidificateur": "Maison" };
+  rows_(sh).forEach(r => { const c = cats[String(r["ID"])]; if (c) sh.getRange(r._row, P_COLS.indexOf("Catégorie") + 1).setValue(c); });
 }
 
 // ---------- utilitaires ----------
@@ -81,7 +90,7 @@ function lines_(s) { return String(s || "").split("\n").map(x => x.trim()).filte
 function num_(x) { const n = Number(String(x).replace(/[^\d.-]/g, "")); return isFinite(n) && String(x).trim() !== "" ? n : null; }
 function product_(r, admin) {
   const p = { id: String(r["ID"]), name: String(r["Nom"]), price: num_(r["Prix"]), active: r["Actif"] === true || r["Actif"] === "TRUE" || r["Actif"] === "Oui",
-    tag: String(r["Étiquette"] || ""), points: lines_(r["Points forts"]), note: String(r["Note"] || ""), images: lines_(r["Photos"]), order: num_(r["Ordre"]) || 999 };
+    tag: String(r["Étiquette"] || ""), points: lines_(r["Points forts"]), note: String(r["Note"] || ""), images: lines_(r["Photos"]), order: num_(r["Ordre"]) || 999, category: String(r["Catégorie"] || "") };
   if (admin) p.cost = num_(r["Coût d'achat"]);
   return p;
 }
@@ -92,6 +101,7 @@ function slug_(s) { return String(s).toLowerCase().normalize("NFD").replace(/[\u
 
 // ---------- points d'entrée ----------
 function doGet(e) {
+  upgrade_();
   const action = (e && e.parameter && e.parameter.action) || "products";
   if (action === "products") {
     const list = rows_(sheet_("Produits")).map(r => product_(r, false)).filter(p => p.active && p.id && p.name)
@@ -102,6 +112,7 @@ function doGet(e) {
 }
 
 function doPost(e) {
+  upgrade_();
   let d;
   try { d = JSON.parse(e.postData.contents); } catch (err) { return json_({ ok: false, error: "Requête illisible" }); }
   try {
@@ -125,31 +136,41 @@ function doPost(e) {
 
 // ---------- commandes ----------
 function order_(d) {
-  const q = Math.max(1, Math.min(20, Math.floor(Number(d.quantity) || 1)));
   const name = String(d.name || "").trim().slice(0, 100), phone = String(d.phone || "").trim().slice(0, 25);
   if (name.length < 2 || !/^\+\d{7,15}$/.test(phone)) return { ok: false, error: "Nom ou téléphone invalide" };
-  const pr = rows_(sheet_("Produits")).map(r => ({ p: product_(r, true) })).find(x => x.p.id === d.productId && x.p.active);
-  if (!pr || pr.p.price === null) return { ok: false, error: "Produit indisponible" };
-  const p = pr.p, total = total_(p.price, q);
+  const asked = Array.isArray(d.items) ? d.items : [{ productId: d.productId, quantity: d.quantity }];
+  const catalog = rows_(sheet_("Produits")).map(r => product_(r, true));
+  const lines = [];
+  for (const it of asked.slice(0, 30)) {
+    const p = catalog.find(x => x.id === String(it.productId) && x.active);
+    if (!p || p.price === null) return { ok: false, error: "Produit indisponible : " + String(it.productId) };
+    const q = Math.max(1, Math.min(20, Math.floor(Number(it.quantity) || 1)));
+    lines.push({ p: p, q: q, total: total_(p.price, q) });
+  }
+  if (!lines.length) return { ok: false, error: "Panier vide" };
+  const total = lines.reduce((n, l) => n + l.total, 0);
   const lock = LockService.getScriptLock(); lock.waitLock(10000);
   let number;
   try {
-    const tz = "Africa/Porto-Novo", now = new Date();
+    const tz = "Africa/Porto-Novo", now = new Date(), sh = sheet_("Commandes");
     number = "AE-" + Utilities.formatDate(now, tz, "yyMMdd") + "-" + Math.floor(1000 + Math.random() * 9000);
-    sheet_("Commandes").appendRow([number, now, "Nouvelle", p.id, p.name, q, p.price, total, p.cost === null ? "" : p.cost,
+    const rows = lines.map(l => [number, now, "Nouvelle", l.p.id, l.p.name, l.q, l.p.price, l.total, l.p.cost === null ? "" : l.p.cost,
       name, phone, String(d.country || "").slice(0, 60), String(d.city || "").slice(0, 80), String(d.district || "").slice(0, 120),
       String(d.payment || "").slice(0, 60), "site", ""]);
+    sh.getRange(sh.getLastRow() + 1, 1, rows.length, O_COLS.length).setValues(rows);
   } finally { lock.releaseLock(); }
   try {
     const to = PropertiesService.getScriptProperties().getProperty("EMAIL");
-    const rows = [["Commande", number], ["Produit", p.name], ["Quantité", q], ["Total", fcfa_(total)], ["Nom", name], ["Téléphone", phone],
-      ["Pays", d.country], ["Ville", d.city], ["Quartier / adresse", d.district], ["Paiement", d.payment]];
-    MailApp.sendEmail({ to: to, subject: "🛒 Nouvelle commande " + number + " – " + p.name, htmlBody:
-      "<h2>Nouvelle commande " + esc_(number) + "</h2><table cellpadding='6' style='border-collapse:collapse'>" +
-      rows.map(r => "<tr><td style='border:1px solid #ddd'><b>" + esc_(r[0]) + "</b></td><td style='border:1px solid #ddd'>" + esc_(r[1] || "") + "</td></tr>").join("") +
+    const info = [["Nom", name], ["Téléphone", phone], ["Pays", d.country], ["Ville", d.city], ["Quartier / adresse", d.district], ["Paiement", d.payment]];
+    const td = "style='border:1px solid #ddd;padding:6px'";
+    MailApp.sendEmail({ to: to, subject: "🛒 Nouvelle commande " + number + " – " + fcfa_(total), htmlBody:
+      "<h2>Nouvelle commande " + esc_(number) + "</h2><table style='border-collapse:collapse'><tr><th " + td + ">Produit</th><th " + td + ">Qté</th><th " + td + ">Total</th></tr>" +
+      lines.map(l => "<tr><td " + td + ">" + esc_(l.p.name) + "</td><td " + td + ">" + l.q + "</td><td " + td + ">" + fcfa_(l.total) + "</td></tr>").join("") +
+      "<tr><td " + td + " colspan='2'><b>Total</b></td><td " + td + "><b>" + fcfa_(total) + "</b></td></tr></table><br><table style='border-collapse:collapse'>" +
+      info.map(r => "<tr><td " + td + "><b>" + esc_(r[0]) + "</b></td><td " + td + ">" + esc_(r[1] || "") + "</td></tr>").join("") +
       "</table><p><a href='https://wa.me/" + phone.replace("+", "") + "'>Écrire au client sur WhatsApp</a> · <a href='" + SITE + "admin.html'>Ouvrir l'admin</a></p>" });
   } catch (err) { console.error("email", err); }
-  return { ok: true, number: number, total: total, product: p.name };
+  return { ok: true, number: number, total: total };
 }
 
 function orders_() {
@@ -162,9 +183,9 @@ function orders_() {
 
 function setStatus_(number, status) {
   if (STATUTS.indexOf(status) < 0) return { ok: false, error: "Statut inconnu" };
-  const r = rows_(sheet_("Commandes")).find(x => String(x["Numéro"]) === String(number));
-  if (!r) return { ok: false, error: "Commande introuvable" };
-  sheet_("Commandes").getRange(r._row, O_COLS.indexOf("Statut") + 1).setValue(status);
+  const sh = sheet_("Commandes"), rs = rows_(sh).filter(x => String(x["Numéro"]) === String(number));
+  if (!rs.length) return { ok: false, error: "Commande introuvable" };
+  rs.forEach(r => sh.getRange(r._row, O_COLS.indexOf("Statut") + 1).setValue(status));
   return { ok: true };
 }
 
@@ -176,7 +197,7 @@ function saveProduct_(p) {
   if (!id) { id = slug_(p.name); let n = 2; while (all.some(r => String(r["ID"]) === id)) id = slug_(p.name) + "-" + n++; }
   const row = [id, String(p.name).trim(), p.price === null || p.price === "" ? "" : Number(p.price), p.cost === null || p.cost === "" ? "" : Number(p.cost),
     p.active !== false, String(p.tag || ""), (p.points || []).join("\n"), String(p.note || ""), (p.images || []).join("\n"),
-    p.order === undefined || p.order === null ? all.length + 1 : Number(p.order)];
+    p.order === undefined || p.order === null ? all.length + 1 : Number(p.order), String(p.category || "").trim()];
   const ex = all.find(r => String(r["ID"]) === id);
   if (ex) sh.getRange(ex._row, 1, 1, P_COLS.length).setValues([row]); else sh.appendRow(row);
   return { ok: true, id: id };

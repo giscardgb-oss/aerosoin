@@ -109,6 +109,12 @@ document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
   for (const t of ["dash", "orders", "products"]) $("#" + t).hidden = t !== b.dataset.tab;
 });
 function renderAll() { renderDash(); renderOrders(); renderProducts(); }
+// une commande = toutes les lignes qui ont le même numéro
+function groups(list) {
+  const m = new Map();
+  for (const o of list) { if (!m.has(o.number)) m.set(o.number, { ...o, lines: [], total: 0 }); const g = m.get(o.number); g.lines.push(o); g.total += o.total; }
+  return [...m.values()];
+}
 
 // ---------- tableau de bord ----------
 function inPeriod(o) {
@@ -123,15 +129,13 @@ function costOf(o) {
   const p = DATA.products.find(x => x.id === o.productId); return p && p.cost !== null && p.cost !== undefined ? p.cost : null;
 }
 function renderDash() {
-  const os = DATA.orders.filter(inPeriod), liv = os.filter(o => o.status === "Livrée");
+  const lines = DATA.orders.filter(inPeriod), os = groups(lines), liv = lines.filter(o => o.status === "Livrée"), livG = os.filter(o => o.status === "Livrée");
   const lost = os.filter(o => o.status === "Annulée" || o.status === "Injoignable").length;
   const open = os.filter(o => o.status === "Nouvelle" || o.status === "Confirmée").length;
   const ca = liv.reduce((n, o) => n + o.total, 0);
   let noCost = 0, cost = 0, deliv = 0;
-  for (const o of liv) {
-    const c = costOf(o); if (c === null) noCost++; else cost += c * o.quantity;
-    if (FREE.includes(String(o.city).trim().toLowerCase())) deliv += delivCost;
-  }
+  for (const o of liv) { const c = costOf(o); if (c === null) noCost++; else cost += c * o.quantity; }
+  for (const g of livG) if (FREE.includes(String(g.city).trim().toLowerCase())) deliv += delivCost;
   const profit = ca - cost - deliv;
   const months = {};
   for (const o of DATA.orders.filter(o => o.status === "Livrée")) { const k = String(o.date).slice(0, 7); months[k] = (months[k] || 0) + o.total; }
@@ -147,15 +151,15 @@ function renderDash() {
       <div class="kpi"><small>Chiffre d'affaires livré</small><b>${fcfa(ca)}</b></div>
       <div class="kpi"><small>Bénéfice estimé</small><b style="color:${profit >= 0 ? "var(--green)" : "var(--red)"}">${fcfa(profit)}</b></div>
       <div class="kpi"><small>Commandes</small><b>${os.length}</b></div>
-      <div class="kpi"><small>Livrées</small><b>${liv.length}</b></div>
+      <div class="kpi"><small>Livrées</small><b>${livG.length}</b></div>
       <div class="kpi"><small>Annulées / injoignables</small><b>${lost}${os.length ? ` <small>(${Math.round(lost / os.length * 100)} %)</small>` : ""}</b></div>
       <div class="kpi"><small>À traiter</small><b>${open}</b></div>
-      <div class="kpi"><small>Panier moyen livré</small><b>${liv.length ? fcfa(ca / liv.length) : "–"}</b></div>
+      <div class="kpi"><small>Panier moyen livré</small><b>${livG.length ? fcfa(ca / livG.length) : "–"}</b></div>
     </div>
     <div class="box"><h3>Calcul du bénéfice</h3>
       <div class="muted">Chiffre d'affaires livré ${fcfa(ca)} − coût d'achat ${fcfa(cost)} − livraisons gratuites ${fcfa(deliv)} (Cotonou et Calavi).</div>
       <div class="row" style="margin-top:8px"><label style="font-weight:600">Coût moyen d'une livraison gratuite <input id="deliv" type="number" value="${delivCost}" style="width:110px"></label></div>
-      ${noCost ? `<p class="warn">${noCost} commande(s) livrée(s) sans coût d'achat connu : le bénéfice est surestimé. Ajoutez le coût d'achat dans « Produits ».</p>` : ""}
+      ${noCost ? `<p class="warn">${noCost} article(s) livré(s) sans coût d'achat connu : le bénéfice est surestimé. Ajoutez le coût d'achat dans « Produits ».</p>` : ""}
     </div>
     <div class="box"><h3>Chiffre d'affaires livré par mois</h3><div class="bars">${mk.length ? mk.map(k => `<div class="bar"><span>${k}</span><i style="width:${months[k] / max * 100}%"></i><b>${fcfa(months[k])}</b></div>`).join("") : '<span class="muted">Pas encore de commande livrée.</span>'}</div></div>
     <div class="box"><h3>Meilleurs produits (livrés)</h3><table><tr><th>Produit</th><th>Unités</th><th>CA</th></tr>
@@ -166,19 +170,20 @@ function renderDash() {
 
 // ---------- commandes ----------
 function renderOrders() {
-  const counts = Object.fromEntries(STATUTS.map(s => [s, DATA.orders.filter(o => o.status === s).length]));
+  const all = groups(DATA.orders);
+  const counts = Object.fromEntries(STATUTS.map(s => [s, all.filter(o => o.status === s).length]));
   const q = search.toLowerCase();
-  const list = DATA.orders.filter(o => statusFilter === "Toutes" || o.status === statusFilter)
-    .filter(o => !q || [o.number, o.name, o.phone, o.product, o.city].join(" ").toLowerCase().includes(q))
+  const list = all.filter(o => statusFilter === "Toutes" || o.status === statusFilter)
+    .filter(o => !q || [o.number, o.name, o.phone, o.city, ...o.lines.map(l => l.product)].join(" ").toLowerCase().includes(q))
     .sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 200);
   $("#orders").innerHTML = `
-    <div class="chips">${["Toutes", ...STATUTS].map(s => `<button data-s="${s}" class="${s === statusFilter ? "on" : ""}">${s}${s === "Toutes" ? ` (${DATA.orders.length})` : ` (${counts[s]})`}</button>`).join("")}</div>
+    <div class="chips">${["Toutes", ...STATUTS].map(s => `<button data-s="${s}" class="${s === statusFilter ? "on" : ""}">${s}${s === "Toutes" ? ` (${all.length})` : ` (${counts[s]})`}</button>`).join("")}</div>
     <input id="search" placeholder="Rechercher : nom, téléphone, produit, numéro…" value="${esc(search)}" style="width:100%;margin-top:10px">
     <details style="margin-top:8px"><summary class="muted" style="cursor:pointer">Importer un historique de commandes</summary>
       <input type="file" id="imp" accept=".json,application/json" style="margin-top:6px;max-width:100%"><div class="muted">Fichier .json fourni par Claude. Les commandes déjà présentes sont ignorées.</div></details>
     ${list.map(o => `<div class="order">
       <div class="top"><b>${esc(o.number)}</b><span class="muted">${new Date(o.date).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })}</span></div>
-      <div>${esc(o.product)} × ${o.quantity} · <b>${fcfa(o.total)}</b></div>
+      ${o.lines.map(l => `<div>${esc(l.product)} × ${l.quantity} · ${fcfa(l.total)}</div>`).join("")}${o.lines.length > 1 ? `<div><b>Total ${fcfa(o.total)}</b></div>` : ""}
       <div class="muted">${esc(o.name)} · ${esc(o.city)}${o.country && o.country !== "Bénin" ? ", " + esc(o.country) : ""}${o.district ? " · " + esc(o.district) : ""}${o.payment ? " · " + esc(o.payment) : ""}</div>
       <div class="row">
         <select class="st st-${esc(o.status)}" data-n="${esc(o.number)}">${STATUTS.map(s => `<option${s === o.status ? " selected" : ""}>${s}</option>`).join("")}</select>
@@ -194,9 +199,9 @@ function renderOrders() {
     catch (err) { toast("Import impossible : " + err.message); }
   };
   $("#orders").querySelectorAll("select.st").forEach(sel => sel.onchange = async () => {
-    const o = DATA.orders.find(x => x.number === sel.dataset.n), old = o.status; o.status = sel.value; sel.className = "st st-" + sel.value;
-    try { await call("setStatus", { number: o.number, status: o.status }); toast("Statut enregistré"); renderDash(); }
-    catch (e) { o.status = old; toast(e.message); renderOrders(); }
+    const ls = DATA.orders.filter(x => x.number === sel.dataset.n), old = ls[0].status; ls.forEach(l => l.status = sel.value); sel.className = "st st-" + sel.value;
+    try { await call("setStatus", { number: sel.dataset.n, status: sel.value }); toast("Statut enregistré"); renderDash(); }
+    catch (e) { ls.forEach(l => l.status = old); toast(e.message); renderOrders(); }
   });
 }
 
@@ -205,9 +210,9 @@ function renderProducts() {
   $("#products").innerHTML = `<button class="btn" id="add">+ Ajouter un produit</button>
     ${DATA.products.slice().sort((a, b) => a.order - b.order).map(p => `<div class="prod">
       <img src="${esc(p.images[0] || "")}" alt="">
-      <div><b>${esc(p.name)}</b><div class="muted">${p.price ? fcfa(p.price) : "Prix sur WhatsApp"}${p.cost ? ` · coût ${fcfa(p.cost)} · marge ${fcfa(p.price - p.cost)}` : " · coût d'achat manquant"}${p.active ? "" : " · <b>masqué</b>"}</div></div>
+      <div><b>${esc(p.name)}</b><div class="muted">${p.category ? esc(p.category) + " · " : ""}${p.price ? fcfa(p.price) : "Prix sur WhatsApp"}${p.cost ? ` · coût ${fcfa(p.cost)} · marge ${fcfa(p.price - p.cost)}` : " · coût d'achat manquant"}${p.active ? "" : " · <b>masqué</b>"}</div></div>
       <button class="btn light" data-id="${esc(p.id)}">Modifier</button></div>`).join("")}`;
-  $("#add").onclick = () => editProduct({ id: "", name: "", price: null, cost: null, active: true, tag: "", points: [], note: "", images: [], order: DATA.products.length + 1 });
+  $("#add").onclick = () => editProduct({ id: "", name: "", price: null, cost: null, active: true, tag: "", category: "", points: [], note: "", images: [], order: DATA.products.length + 1 });
   $("#products").querySelectorAll("[data-id]").forEach(b => b.onclick = () => editProduct(structuredClone(DATA.products.find(p => p.id === b.dataset.id))));
 }
 
@@ -225,6 +230,8 @@ function editProduct(p) {
         <label>Étiquette<input id="pt" value="${esc(p.tag)}" placeholder="Nouveau, Idée cadeau…"></label>
         <label>Ordre d'affichage<input id="po" type="number" value="${p.order ?? ""}"></label>
       </div>
+      <label>Catégorie<input id="pcat" list="cats" value="${esc(p.category || "")}" placeholder="Maison, Cuisine, Électroménager…">
+        <datalist id="cats">${[...new Set(DATA.products.map(x => x.category).filter(Boolean))].map(c => `<option value="${esc(c)}">`).join("")}</datalist></label>
       <label>Points forts (un par ligne)<textarea id="pts">${esc(p.points.join("\n"))}</textarea></label>
       <label>Note (facultatif)<input id="pnote" value="${esc(p.note)}"></label>
       <div><b style="font-size:13px">Photos</b> <span class="muted">(la première est la photo principale)</span>
@@ -251,7 +258,7 @@ function editProduct(p) {
   $("#save").onclick = async () => {
     const num = v => v.trim() === "" ? null : Math.max(0, Math.round(Number(v)));
     const prod = { id: p.id, name: $("#pn").value.trim(), price: num($("#pp").value), cost: num($("#pc").value), tag: $("#pt").value.trim(),
-      order: num($("#po").value), points: $("#pts").value.split("\n").map(x => x.trim()).filter(Boolean), note: $("#pnote").value.trim(), images: p.images, active: $("#pa").checked };
+      order: num($("#po").value), points: $("#pts").value.split("\n").map(x => x.trim()).filter(Boolean), note: $("#pnote").value.trim(), images: p.images, active: $("#pa").checked, category: $("#pcat").value.trim() };
     if (prod.name.length < 2) return toast("Indiquez le nom du produit");
     if (!prod.images.length) return toast("Ajoutez au moins une photo");
     $("#save").disabled = true;

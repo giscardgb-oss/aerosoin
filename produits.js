@@ -3,6 +3,7 @@
 var PRODUITS = window.PRODUITS = [
   {
     id: "mini-climatiseur",
+    category: "Électroménager",
     name: "Mini climatiseur & humidificateur portable USB",
     price: 7500,
     images: ["produits/mini-climatiseur-1.jpg", "produits/mini-climatiseur-2.jpg", "produits/mini-climatiseur-3.jpg"],
@@ -17,6 +18,7 @@ var PRODUITS = window.PRODUITS = [
   },
   {
     id: "ampoule-led-rgb",
+    category: "Maison",
     name: "Ampoule LED couleurs avec télécommande – 9 W",
     price: 5000,
     images: ["produits/ampoule-led-rgb-1.jpg", "produits/ampoule-led-rgb-2.jpg", "produits/ampoule-led-rgb-3.jpg", "produits/ampoule-led-rgb-4.jpg"],
@@ -30,6 +32,7 @@ var PRODUITS = window.PRODUITS = [
   },
   {
     id: "bain-de-pieds",
+    category: "Bien-être",
     name: "Bain de pieds massant pliable",
     price: null,
     images: ["produits/bain-de-pieds-1.jpg", "produits/bain-de-pieds-2.jpg", "produits/bain-de-pieds-3.jpg"],
@@ -42,6 +45,7 @@ var PRODUITS = window.PRODUITS = [
   },
   {
     id: "mini-humidificateur",
+    category: "Maison",
     name: "Mini humidificateur USB avec veilleuse",
     price: null,
     images: ["produits/mini-humidificateur-1.jpg", "produits/mini-humidificateur-2.jpg", "produits/mini-humidificateur-3.jpg"],
