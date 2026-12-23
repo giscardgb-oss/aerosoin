@@ -216,6 +216,7 @@
     <div class="brand">AERO<span>SOIN</span><small>ADMINISTRATION</small></div>
     <button class="nav on" data-tab="dash"><svg class="ic"><use href="#i-home"/></svg>Tableau de bord</button>
     <button class="nav" data-tab="orders"><svg class="ic"><use href="#i-bag"/></svg>Commandes<span class="pill" id="pOrders" hidden></span></button>
+    <button class="nav" data-tab="carts"><svg class="ic"><use href="#i-cart"/></svg>Paniers<span class="pill" id="pCarts" hidden></span></button>
     <button class="nav" data-tab="clients"><svg class="ic"><use href="#i-users"/></svg>Clients</button>
     <button class="nav" data-tab="products"><svg class="ic"><use href="#i-box"/></svg>Produits</button>
     <button class="nav" data-tab="reviews"><svg class="ic"><use href="#i-star"/></svg>Avis<span class="pill" id="pReviews" hidden></span></button>
@@ -229,6 +230,7 @@
   <main>
     <section id="dash"></section>
     <section id="orders" hidden></section>
+    <section id="carts" hidden></section>
     <section id="clients" hidden></section>
     <section id="products" hidden></section>
     <section id="reviews" hidden></section>
@@ -305,7 +307,9 @@ async function quietRefresh() {
     const d = await call("data"), CATS = window.AEROSOIN_CATS || {};
     const fresh = d.orders.filter(o => known && !known.has(o.number));
     const changed = JSON.stringify(d.orders) !== JSON.stringify(DATA.orders) || JSON.stringify(d.reviews || []) !== JSON.stringify(DATA.reviews);
-    DATA.orders = d.orders; DATA.reviews = d.reviews || []; DATA.visits = d.visits;
+    const cartsChanged = JSON.stringify(d.carts || null) !== JSON.stringify(DATA.carts || null);
+    DATA.orders = d.orders; DATA.reviews = d.reviews || []; DATA.visits = d.visits; DATA.carts = d.carts;
+    if (cartsChanged) { const ty = document.activeElement && document.activeElement.closest && document.activeElement.closest("#carts input"); if (!ty) renderCarts(); badges(); }
     DATA.products = d.products.map(p => ({ ...p, category: p.category || CATS[p.id] || "" }));
     d.orders.forEach(o => known.add(o.number));
     if (fresh.length) notifyNew(fresh);
@@ -343,17 +347,17 @@ $("#install").onclick = async () => {
 };
 async function load(msg) {
   try { const d = await call("data"); const CATS = window.AEROSOIN_CATS || {};
-    DATA = { products: d.products.map(p => ({ ...p, category: p.category || CATS[p.id] || "" })), orders: d.orders, reviews: d.reviews || [], visits: d.visits }; renderAll(); if (msg) toast("Données à jour"); }
+    DATA = { products: d.products.map(p => ({ ...p, category: p.category || CATS[p.id] || "" })), orders: d.orders, reviews: d.reviews || [], visits: d.visits, carts: d.carts }; renderAll(); if (msg) toast("Données à jour"); }
   catch (e) { toast(e.message); }
 }
 function go(t) {
   tab = t;
   document.querySelectorAll(".nav[data-tab]").forEach(x => x.classList.toggle("on", x.dataset.tab === t));
-  for (const s of ["dash", "orders", "clients", "products", "reviews"]) $("#" + s).hidden = s !== t;
+  for (const s of ["dash", "orders", "carts", "clients", "products", "reviews"]) $("#" + s).hidden = s !== t;
   scrollTo(0, 0);
 }
 document.querySelectorAll(".nav[data-tab]").forEach(b => b.onclick = () => { go(b.dataset.tab); if (b.dataset.tab === "products") renderProducts(); });
-function renderAll() { renderDash(); renderOrders(); renderClients(); renderProducts(); renderReviews(); badges(); }
+function renderAll() { renderDash(); renderOrders(); renderCarts(); renderClients(); renderProducts(); renderReviews(); badges(); }
 function groups(list) {
   const m = new Map();
   for (const o of list) { if (!m.has(o.number)) m.set(o.number, { ...o, lines: [], total: 0 }); const g = m.get(o.number); g.lines.push(o); g.total += o.total; }
@@ -362,7 +366,8 @@ function groups(list) {
 function badges() {
   setTitle();
   const open = groups(DATA.orders).filter(o => o.status === "Nouvelle").length, rv = DATA.reviews.filter(x => x.status === "En attente").length;
-  $("#pOrders").hidden = !open; $("#pOrders").textContent = open; $("#pReviews").hidden = !rv; $("#pReviews").textContent = rv;
+  $("#pOrders").hidden = !open; $("#pOrders").textContent = open;
+  const ca = toRelaunch().length; $("#pCarts").hidden = !ca; $("#pCarts").textContent = ca; $("#pReviews").hidden = !rv; $("#pReviews").textContent = rv;
 }
 
 // ---------- tableau de bord ----------
@@ -474,6 +479,7 @@ function renderDash() {
       <div class="card pad"><h3>À faire</h3><p class="sub">Ce qui t'attend aujourd'hui.</p>
         <button class="todo" data-go="orders" data-f="Nouvelle"><span class="badge chip c-Nouvelle">${icon("bag")}</span><span><b>${news}</b><br><span class="muted">nouvelle(s) commande(s) à appeler</span></span></button>
         <button class="todo" data-go="orders" data-f="Confirmée"><span class="chip c-Confirmée">${icon("box")}</span><span><b>${conf}</b><br><span class="muted">commande(s) confirmée(s) à livrer</span></span></button>
+        <button class="todo" data-go="carts"><span class="chip" style="background:#fdecec;color:var(--red)">${icon("cart")}</span><span><b>${toRelaunch().length}</b><br><span class="muted">panier(s) abandonné(s) à relancer</span></span></button>
         <button class="todo" data-go="reviews"><span class="chip" style="background:#fff4e0;color:#c45500">${icon("star")}</span><span><b>${rv}</b><br><span class="muted">avis à valider</span></span></button>
       </div>
     </div>
@@ -616,6 +622,52 @@ function exportOrders() {
   const rows = [["Numéro", "Date", "Statut", "Produit", "Quantité", "Prix unitaire", "Total", "Nom", "Téléphone", "Pays", "Ville", "Quartier", "Paiement"]];
   DATA.orders.slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).forEach(o => rows.push([o.number, new Date(o.date).toLocaleString("fr-FR"), o.status, o.product, o.quantity, o.unitPrice ?? "", o.total, o.name, o.phone, o.country, o.city, o.district, o.payment]));
   download(`commandes-aerosoin-${today()}.csv`, csv(rows)); toast(`${DATA.orders.length} ligne(s) exportée(s)`);
+}
+
+// ---------- paniers abandonnés ----------
+const CART_WAIT = 15 * 60000;   // un panier devient « abandonné » 15 min après la dernière saisie
+let cartFilter = "relancer";
+const ago = d => { const m = Math.round((Date.now() - new Date(d)) / 60000); return m < 1 ? "à l'instant" : m < 60 ? `il y a ${m} min` : m < 1440 ? `il y a ${Math.round(m / 60)} h` : `il y a ${Math.round(m / 1440)} j`; };
+function toRelaunch() { return (DATA.carts || []).filter(c => c.status === "Abandonné" && Date.now() - new Date(c.updated) >= CART_WAIT); }
+function relaunchMsg(c) {
+  return `Bonjour ${firstName(c.name) || ""}, ici Aerosoin 👋\nVous avez commencé une commande sur notre site : ${c.items} (${fcfa(c.total)}).\nAvez-vous rencontré un souci ? Je peux la terminer pour vous ici, paiement à la livraison 🙂`;
+}
+function renderCarts() {
+  const el = $("#carts");
+  if (!DATA.carts) { el.innerHTML = `<div class="head"><div><h1>Paniers abandonnés</h1><p>Les clients qui ont commencé une commande sans la terminer.</p></div></div>
+    <div class="card pad"><h3>Bientôt disponible</h3><p class="sub" style="margin:0">Le site enregistre déjà les paniers non terminés, mais ton programme Google doit être mis à jour (version 4) pour les garder. Dès que c'est fait, ils apparaîtront ici avec le nom, le numéro et les produits de chaque client.</p></div>`; return; }
+  const all = DATA.carts.slice().sort((a, b) => String(b.updated).localeCompare(String(a.updated)));
+  const groupsC = { relancer: toRelaunch(), cours: all.filter(c => c.status === "Abandonné" && Date.now() - new Date(c.updated) < CART_WAIT),
+    relances: all.filter(c => c.status === "Relancé"), recup: all.filter(c => c.status === "Commandé"), ignores: all.filter(c => c.status === "Ignoré") };
+  const labels = [["relancer", "À relancer"], ["cours", "En cours"], ["relances", "Relancés"], ["recup", "Récupérés"], ["ignores", "Ignorés"]];
+  const list = groupsC[cartFilter].sort((a, b) => String(b.updated).localeCompare(String(a.updated)));
+  const recovered = groupsC.recup.reduce((n, c) => n + c.total, 0), lost = groupsC.relancer.reduce((n, c) => n + c.total, 0);
+  el.innerHTML = `
+    <div class="head"><div><h1>Paniers abandonnés</h1><p>Clients qui ont tapé leur numéro sans valider la commande (30 derniers jours).</p></div></div>
+    <div class="today" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+      <button data-cf="relancer" class="${groupsC.relancer.length ? "hot" : ""}"><span class="muted">🛒 À relancer</span><b>${groupsC.relancer.length}</b><span class="small muted">${fcfa(lost)} en attente</span></button>
+      <button data-cf="relances"><span class="muted">💬 Relancés</span><b>${groupsC.relances.length}</b><span class="small muted">en attente de réponse</span></button>
+      <button data-cf="recup"><span class="muted">✅ Récupérés</span><b>${groupsC.recup.length}</b><span class="small muted">${fcfa(recovered)} de commandes</span></button></div>
+    <div class="chips" style="margin-bottom:4px">${labels.map(([k, t]) => `<button data-cf="${k}" class="${k === cartFilter ? "on" : ""}">${t} · ${groupsC[k].length}</button>`).join("")}</div>
+    ${list.map(c => `<div class="card order">
+      <div class="row1"><div><b style="font-size:15px">${esc(c.name || "Client sans nom")}</b> <span class="muted small">· ${ago(c.updated)}</span></div>
+        <span class="chip ${c.status === "Commandé" ? "c-Livrée" : c.status === "Relancé" ? "c-Confirmée" : c.status === "Ignoré" ? "" : "c-Annulée"}">${c.status === "Commandé" ? "Commande passée" : esc(c.status)}</span></div>
+      <div style="display:flex;justify-content:space-between;gap:10px"><span>${esc(c.items)}</span><b style="white-space:nowrap">${fcfa(c.total)}</b></div>
+      <div class="muted">${esc(c.phone)}${c.city ? " · " + esc(c.city) : ""}${c.district ? " · " + esc(c.district) : ""}${c.country && c.country !== "Bénin" ? " · " + esc(c.country) : ""}</div>
+      ${c.status === "Commandé" ? "" : `<div class="actions"><a class="btn wa sm" target="_blank" data-relance="${esc(c.id)}" href="https://wa.me/${esc(String(c.phone).replace(/\D/g, ""))}?text=${encodeURIComponent(relaunchMsg(c))}">Relancer sur WhatsApp</a>
+        <a class="btn ghost sm" href="tel:${esc(c.phone)}" data-relance="${esc(c.id)}">${icon("phone")}Appeler</a>
+        ${c.status !== "Ignoré" ? `<button class="btn ghost sm" data-cst="${esc(c.id)}" data-v="Ignoré" style="margin-left:auto">Ignorer</button>` : `<button class="btn ghost sm" data-cst="${esc(c.id)}" data-v="Abandonné" style="margin-left:auto">Remettre à relancer</button>`}</div>`}</div>`).join("") ||
+      `<div class="card empty">${cartFilter === "relancer" ? "Aucun panier à relancer pour le moment 👍" : "Rien ici pour le moment."}</div>`}
+    <p class="muted small" style="margin-top:14px">Un panier apparaît ici dès que le client a tapé un numéro complet dans le formulaire. Il passe dans « À relancer » 15 minutes après sa dernière action, et dans « Récupérés » dès que le client valide sa commande.</p>`;
+  el.querySelectorAll("[data-cf]").forEach(b => b.onclick = () => { cartFilter = b.dataset.cf; renderCarts(); });
+  const setC = async (id, status, quiet) => {
+    const c = DATA.carts.find(x => x.id === id), old = c.status; c.status = status;
+    try { await call("setCart", { id, status }); if (!quiet) toast(status === "Ignoré" ? "Panier ignoré" : status === "Relancé" ? "Marqué comme relancé" : "Panier remis à relancer"); }
+    catch (e) { c.status = old; toast(e.message); }
+    renderCarts(); badges(); renderDash();
+  };
+  el.querySelectorAll("[data-relance]").forEach(a => a.addEventListener("click", () => { const c = DATA.carts.find(x => x.id === a.dataset.relance); if (c && c.status === "Abandonné") setTimeout(() => setC(c.id, "Relancé", false), 300); }));
+  el.querySelectorAll("[data-cst]").forEach(b => b.onclick = () => setC(b.dataset.cst, b.dataset.v));
 }
 
 // ---------- clients ----------

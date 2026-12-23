@@ -610,7 +610,7 @@ function cartPage() {
       <form id="f" novalidate>
         <label class="fld">Pays de livraison<div class="in"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><select name="pays">${PAYS.map(c => `<option value="${c[0]}"${c[0] === "BJ" ? " selected" : ""}>${flag(c[0])} ${esc(c[1])}</option>`).join("")}</select></div></label>
         <label class="fld">Nom complet<div class="in"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><input name="nom" autocomplete="name" placeholder="Ex. Awa Kpossou"></div></label>
-        <label class="fld">Téléphone (WhatsApp)<div class="in"><select name="ind" class="ind">${PAYS.map(c => `<option value="${c[0]}"${c[0] === "BJ" ? " selected" : ""}>${flag(c[0])} +${c[2]}</option>`).join("")}</select><input name="tel" inputmode="tel" placeholder="01 XX XX XX XX" autocomplete="tel-national"></div></label>
+        <label class="fld">Téléphone (WhatsApp)<div class="in"><select name="ind" class="ind">${PAYS.map(c => `<option value="${c[0]}"${c[0] === "BJ" ? " selected" : ""}>${flag(c[0])} +${c[2]}</option>`).join("")}</select><input name="tel" inputmode="tel" placeholder="01 XX XX XX XX" autocomplete="tel-national"></div><small style="font-weight:400;color:#565959;font-size:12px">En cas de souci pendant la commande, nous pourrons vous recontacter à ce numéro pour vous aider.</small></label>
         <label class="fld" id="villeBJ">Ville<div class="in"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.1-7-11a7 7 0 1 1 14 0c0 4.9-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg><select name="ville"><option>Cotonou</option><option>Abomey-Calavi</option><option>Porto-Novo</option><option>Ouidah</option><option>Bohicon</option><option>Parakou</option><option value="">Autre ville…</option></select></div></label>
         <label class="fld" id="autreL" hidden>Nom de la ville<div class="in"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.1-7-11a7 7 0 1 1 14 0c0 4.9-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg><input name="autre" placeholder="Votre ville"></div></label>
         <label class="fld">Quartier ou adresse<div class="in"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><input name="quartier" placeholder="Ex. Akpakpa, près du marché"></div></label>
@@ -639,6 +639,23 @@ function wireCart() {
   };
   f.pays.onchange = () => { f.ind.value = f.pays.value; f.tel.placeholder = abroad() ? "Numéro" : "01 XX XX XX XX"; refresh(); };
   f.ville.onchange = refresh; f.autre.oninput = refresh; refresh();
+  // ---- panier non terminé : enregistré dès que le numéro est complet, pour pouvoir aider le client ----
+  let cid = store.get("aero_cid"); if (!cid) { cid = "P" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); store.set("aero_cid", cid); }
+  let lastSent = "", tmr = null;
+  const snapshot = () => {
+    const phone = fullPhone(f.tel.value, f.ind.value); if (!phone || !cart.length) return null;
+    const c = PAYS.find(x => x[0] === f.pays.value);
+    return JSON.stringify({ action: "cart", id: cid, name: f.nom.value.trim(), phone, country: c ? c[1] : "", city: ville(), district: f.quartier.value.trim(), items: cart.map(l => ({ productId: l.id, quantity: l.q })) });
+  };
+  const sendCart = beacon => {
+    if (!API) return; const body = snapshot(); if (!body || body === lastSent) return; lastSent = body;
+    try { if (beacon && navigator.sendBeacon) navigator.sendBeacon(API, new Blob([body], { type: "text/plain" })); else fetch(API, { method: "POST", body, keepalive: true }).catch(() => {}); } catch {}
+  };
+  f.addEventListener("input", () => { clearTimeout(tmr); tmr = setTimeout(() => sendCart(false), 1500); });
+  f.addEventListener("change", () => { clearTimeout(tmr); tmr = setTimeout(() => sendCart(false), 600); });
+  const leave = () => { if (document.visibilityState === "hidden" && $("#f")) sendCart(true); };
+  document.addEventListener("visibilitychange", leave); addEventListener("pagehide", () => $("#f") && sendCart(true), { once: true });
+  addEventListener("hashchange", () => { clearTimeout(tmr); sendCart(true); document.removeEventListener("visibilitychange", leave); }, { once: true });
   f.onsubmit = async e => {
     e.preventDefault();
     const err = $("#err"), phone = fullPhone(f.tel.value, f.ind.value);
@@ -654,7 +671,7 @@ function wireCart() {
     if (API) try {
       const ctl = new AbortController(); setTimeout(() => ctl.abort(), 12000);
       const post = body => fetch(API, { method: "POST", signal: ctl.signal, body: JSON.stringify(body) }).then(x => x.json());
-      const r = await post({ action: "order", items: cart.map(l => ({ productId: l.id, quantity: l.q })), ...info });
+      const r = await post({ action: "order", cartId: cid, items: cart.map(l => ({ productId: l.id, quantity: l.q })), ...info });
       if (r.ok) { num = r.number; saved = true; }
       else if (r.error === "Produit indisponible") {
         // ancien programme Google (sans panier) : une commande par produit, chacune enregistrée avec son e-mail
@@ -679,7 +696,7 @@ function wireCart() {
       err.innerHTML = `La commande n'a pas pu être enregistrée (connexion). <a class="btn wa" style="margin-top:8px" href="${wa(msg)}" target="_blank">Envoyer ma commande sur WhatsApp</a>`;
       return;
     }
-    cart = []; saveCart();
+    cart = []; saveCart(); lastSent = "x"; clearTimeout(tmr); try { localStorage.removeItem("aero_cid"); } catch {}
     store.set("aero_last", { num, total, abroad: abroad(), phone, city: info.city, lines: lines.map(l => ({ name: l.p.name, q: l.q, t: lineTotal(l.p, l.q) })), link: wa(msg) });
     location.hash = "#/merci";
   };

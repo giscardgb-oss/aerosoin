@@ -13,6 +13,8 @@ const R_COLS = ["ID", "Date", "Produit ID", "Nom", "Téléphone", "Note", "Comme
 const R_STATUTS = ["En attente", "Publié", "Refusé"];
 const V_COLS = ["Date", "Visiteur", "Page", "Produit ID", "Source", "Appareil"];
 const V_PAGES = ["accueil", "produit", "categorie", "recherche", "panier", "merci"];
+const C_COLS = ["ID", "Créé le", "Mis à jour", "Nom", "Téléphone", "Pays", "Ville", "Quartier", "Articles", "Total", "Statut", "Produits"];
+const C_STATUTS = ["Abandonné", "Relancé", "Commandé", "Ignoré"];
 
 // ---------- menu et installation ----------
 function onOpen() {
@@ -28,6 +30,7 @@ function installer() {
   ensureSheet_(ss, "Commandes", O_COLS);
   ensureSheet_(ss, "Avis", R_COLS);
   ensureSheet_(ss, "Visites", V_COLS);
+  ensureSheet_(ss, "Paniers", C_COLS);
   const c = ss.getSheetByName("Commandes");
   c.getRange(2, 3, c.getMaxRows() - 1, 1).setDataValidation(
     SpreadsheetApp.newDataValidation().requireValueInList(STATUTS, true).build());
@@ -80,6 +83,7 @@ function seedProducts_(sh) {
 function upgrade_() {
   if (!sheet_("Avis") && sheet_("Produits")) ensureSheet_(SpreadsheetApp.getActive(), "Avis", R_COLS);
   if (!sheet_("Visites") && sheet_("Produits")) ensureSheet_(SpreadsheetApp.getActive(), "Visites", V_COLS);
+  if (!sheet_("Paniers") && sheet_("Produits")) ensureSheet_(SpreadsheetApp.getActive(), "Paniers", C_COLS);
   const sh = sheet_("Produits");
   if (!sh || sh.getLastColumn() >= P_COLS.length) return;
   sh.getRange(1, 1, 1, P_COLS.length).setValues([P_COLS]).setFontWeight("bold").setBackground("#0f2147").setFontColor("#ffffff");
@@ -129,15 +133,17 @@ function doPost(e) {
     if (d.action === "order") return json_(order_(d));
     if (d.action === "review") return json_(review_(d));
     if (d.action === "visit") return json_(visit_(d));
+    if (d.action === "cart") return json_(cart_(d));
     const code = PropertiesService.getScriptProperties().getProperty("ADMIN_CODE");
     if (!code || d.code !== code) return json_({ ok: false, error: "Code admin incorrect", auth: false });
     switch (d.action) {
       case "login": return json_({ ok: true });
-      case "data": return json_({ ok: true, products: rows_(sheet_("Produits")).map(r => product_(r, true)), orders: orders_(), reviews: allReviews_(), visits: visits_() });
+      case "data": return json_({ ok: true, products: rows_(sheet_("Produits")).map(r => product_(r, true)), orders: orders_(), reviews: allReviews_(), visits: visits_(), carts: carts_() });
       case "setReview": return json_(setReview_(d.id, d.status));
       case "deleteReview": return json_(deleteReview_(d.id));
       case "setStatus": return json_(setStatus_(d.number, d.status));
       case "deleteOrder": return json_(deleteOrder_(d.number));
+      case "setCart": return json_(setCart_(d.id, d.status));
       case "saveProduct": return json_(saveProduct_(d.product));
       case "deleteProduct": return json_(deleteProduct_(d.id));
       case "upload": return json_(upload_(d));
@@ -221,6 +227,7 @@ function order_(d) {
       String(d.payment || "").slice(0, 60), "site", ""]);
     sh.getRange(sh.getLastRow() + 1, 1, rows.length, O_COLS.length).setValues(rows);
   } finally { lock.releaseLock(); }
+  try { cartDone_(d.cartId, phone); } catch (err) { console.error("panier", err); }
   try {
     const to = PropertiesService.getScriptProperties().getProperty("EMAIL");
     const o = { number: number, date: new Date(), name: name, phone: phone, country: String(d.country || ""), city: String(d.city || ""),
@@ -252,6 +259,56 @@ function deleteOrder_(number) {
   if (!rs.length) return { ok: false, error: "Commande introuvable" };
   rs.map(r => r._row).sort((a, b) => b - a).forEach(n => sh.deleteRow(n));
   return { ok: true, deleted: rs.length };
+}
+
+// ---------- paniers abandonnés ----------
+// Le site envoie le panier dès que le client a tapé un numéro complet, puis à chaque changement.
+function cart_(d) {
+  const id = String(d.id || "").replace(/[^\w-]/g, "").slice(0, 40); if (!id) return { ok: false, error: "Panier sans identifiant" };
+  const phone = String(d.phone || "").trim().slice(0, 25); if (!/^\+\d{7,15}$/.test(phone)) return { ok: false, error: "Téléphone incomplet" };
+  const catalog = rows_(sheet_("Produits")).map(r => product_(r, true)), items = [];
+  for (const it of (Array.isArray(d.items) ? d.items : []).slice(0, 30)) {
+    const p = catalog.find(x => x.id === String(it.productId)); if (!p) continue;
+    const q = Math.max(1, Math.min(20, Math.floor(Number(it.quantity) || 1)));
+    items.push({ id: p.id, name: p.name, q: q, total: p.price === null ? 0 : total_(p.price, q) });
+  }
+  if (!items.length) return { ok: false, error: "Panier vide" };
+  const cut = (s, n) => String(s || "").replace(/[\r\n\t]/g, " ").slice(0, n), now = new Date(), sh = sheet_("Paniers");
+  const row = [id, now, now, cut(d.name, 100), phone, cut(d.country, 60), cut(d.city, 80), cut(d.district, 120),
+    items.map(i => i.name + " × " + i.q).join(", "), items.reduce((n, i) => n + i.total, 0), "Abandonné", JSON.stringify(items.map(i => ({ id: i.id, q: i.q })))];
+  const lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    const ex = rows_(sh).find(r => String(r["ID"]) === id);
+    if (ex) {
+      if (String(ex["Statut"]) === "Commandé") return { ok: true };
+      row[1] = ex["Créé le"]; row[10] = String(ex["Statut"]) === "Relancé" ? "Relancé" : "Abandonné";
+      sh.getRange(ex._row, 1, 1, C_COLS.length).setValues([row]);
+    } else sh.appendRow(row);
+  } finally { lock.releaseLock(); }
+  return { ok: true };
+}
+function cartDone_(id, phone) {
+  const sh = sheet_("Paniers"); if (!sh) return;
+  const col = C_COLS.indexOf("Statut") + 1, tail = p => String(p || "").replace(/\D/g, "").slice(-8), since = Date.now() - 3 * 86400000;
+  rows_(sh).forEach(r => {
+    const same = (id && String(r["ID"]) === String(id)) || (tail(r["Téléphone"]) && tail(r["Téléphone"]) === tail(phone) && r["Mis à jour"] instanceof Date && r["Mis à jour"].getTime() >= since);
+    if (same && String(r["Statut"]) !== "Commandé") sh.getRange(r._row, col).setValue("Commandé");
+  });
+}
+function carts_() {
+  const sh = sheet_("Paniers"); if (!sh) return [];
+  const since = Date.now() - 30 * 86400000, iso = x => x && typeof x.getTime === "function" ? x.toISOString() : String(x || "");
+  return rows_(sh).filter(r => r["ID"] && r["Mis à jour"] && typeof r["Mis à jour"].getTime === "function" && r["Mis à jour"].getTime() >= since).map(r => ({
+    id: String(r["ID"]), created: iso(r["Créé le"]), updated: iso(r["Mis à jour"]), name: String(r["Nom"]), phone: String(r["Téléphone"]),
+    country: String(r["Pays"]), city: String(r["Ville"]), district: String(r["Quartier"]), items: String(r["Articles"]), total: num_(r["Total"]) || 0,
+    status: String(r["Statut"] || "Abandonné"), products: (() => { try { return JSON.parse(r["Produits"]); } catch (e) { return []; } })() }));
+}
+function setCart_(id, status) {
+  if (C_STATUTS.indexOf(status) < 0) return { ok: false, error: "Statut inconnu" };
+  const sh = sheet_("Paniers"), r = sh && rows_(sh).find(x => String(x["ID"]) === String(id));
+  if (!r) return { ok: false, error: "Panier introuvable" };
+  sh.getRange(r._row, C_COLS.indexOf("Statut") + 1).setValue(status);
+  return { ok: true };
 }
 
 // ---------- visites ----------
