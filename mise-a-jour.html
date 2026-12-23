@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Mise à jour du programme Google – Aerosoin</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Inter, "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; background:#f4f5f8; color:#111827; font-size:16px; line-height:1.5; }
+  header { background:#0f1b33; color:#fff; padding:22px 18px; }
+  header .in, main { max-width:760px; margin:0 auto; }
+  header b { font-size:22px; } header b span { color:#f2b705; } header p { margin:6px 0 0; color:#cbd5e1; }
+  main { padding:18px 14px 60px; }
+  .status { border-radius:14px; padding:14px 16px; margin-bottom:16px; font-weight:600; display:flex; gap:10px; align-items:center; }
+  .status.wait { background:#eef0f4; color:#374151; } .status.ok { background:#e8f7ec; color:#0b7a43; } .status.todo { background:#fff6e0; color:#8a5a00; }
+  .step { background:#fff; border:1px solid #e5e7eb; border-radius:14px; padding:16px 18px; margin-bottom:12px; display:grid; grid-template-columns:38px 1fr; gap:12px; }
+  .n { width:34px; height:34px; border-radius:50%; background:#0f1b33; color:#fff; display:grid; place-items:center; font-weight:800; }
+  .step h2 { font-size:17px; margin:4px 0 6px; } .step p { margin:6px 0; color:#374151; }
+  kbd { background:#f3f4f6; border:1px solid #d1d5db; border-bottom-width:2px; border-radius:6px; padding:1px 6px; font-size:14px; font-family:inherit; }
+  .m { background:#eef4ff; color:#1e3a8a; border-radius:6px; padding:1px 6px; font-weight:600; white-space:nowrap; }
+  .btn { display:inline-flex; align-items:center; gap:8px; border:0; border-radius:12px; padding:13px 20px; font-weight:700; font-size:16px; cursor:pointer; text-decoration:none; }
+  .btn.big { background:#f2b705; color:#111; } .btn.big:active { transform:scale(.98); } .btn.ghost { background:#fff; border:1px solid #d1d5db; color:#111; }
+  .warn { background:#fdecec; color:#991b1b; border-radius:10px; padding:10px 12px; font-size:14px; margin-top:8px; }
+  .tip { background:#f9fafb; border-radius:10px; padding:10px 12px; font-size:14px; margin-top:8px; color:#4b5563; }
+  .done { color:#0b7a43; font-weight:700; }
+  code { background:#f3f4f6; padding:1px 5px; border-radius:5px; font-size:14px; word-break:break-all; }
+</style>
+</head>
+<body>
+<header><div class="in"><b>AERO<span>SOIN</span></b><p>Mise à jour du programme Google (version 4) – environ 3 minutes, à faire sur un ordinateur.</p></div></header>
+<main>
+  <div class="status wait" id="st">⏳ Vérification de la version installée…</div>
+
+  <div class="step"><div class="n">1</div><div>
+    <h2>Copier le nouveau programme</h2>
+    <p>Appuie sur ce bouton : tout le programme est copié, tu n'as rien à sélectionner.</p>
+    <button class="btn big" id="copy">📋 Copier le programme</button> <span id="copied" class="done"></span>
+    <div class="tip">Si le bouton ne marche pas : <a href="apps-script/Code.gs" target="_blank">ouvre le programme ici</a>, puis fais <kbd>Ctrl</kbd> + <kbd>A</kbd> et <kbd>Ctrl</kbd> + <kbd>C</kbd>.</div>
+  </div></div>
+
+  <div class="step"><div class="n">2</div><div>
+    <h2>Ouvrir ton Google Sheets « Aerosoin boutique »</h2>
+    <p>Va sur <a href="https://sheets.google.com" target="_blank">sheets.google.com</a> (là où tu es déjà connecté) et ouvre le tableau <b>Aerosoin boutique</b>, celui qui contient les onglets <i>Produits</i> et <i>Commandes</i>.</p>
+    <p>Dans le menu du haut, clique sur <span class="m">Extensions</span> puis <span class="m">Apps Script</span>.</p>
+  </div></div>
+
+  <div class="step"><div class="n">3</div><div>
+    <h2>Remplacer l'ancien programme</h2>
+    <p>Clique dans la grande zone de code, puis :</p>
+    <p>• <kbd>Ctrl</kbd> + <kbd>A</kbd> pour tout sélectionner<br>• <kbd>Ctrl</kbd> + <kbd>V</kbd> pour coller le nouveau programme (il remplace l'ancien)<br>• <kbd>Ctrl</kbd> + <kbd>S</kbd> pour enregistrer (ou l'icône 💾)</p>
+    <div class="tip">Sur Mac, utilise <kbd>Cmd</kbd> à la place de <kbd>Ctrl</kbd>.</div>
+  </div></div>
+
+  <div class="step"><div class="n">4</div><div>
+    <h2>Publier la nouvelle version (sans changer le lien)</h2>
+    <p>En haut à droite, clique sur <span class="m">Déployer</span> puis <span class="m">Gérer les déploiements</span>.</p>
+    <p>Clique sur le petit crayon ✏️ <span class="m">Modifier</span>, puis dans <b>Version</b> choisis <span class="m">Nouvelle version</span>, et clique sur <span class="m">Déployer</span>.</p>
+    <div class="warn">⚠️ Ne clique pas sur « Nouveau déploiement » : cela créerait un nouveau lien et la boutique ne le connaîtrait pas.</div>
+    <div class="tip">Vérifie que l'identifiant du déploiement commence par <code id="depl">AKfycbwHvmS4</code>. Sinon, tu n'es pas dans le bon tableau.</div>
+    <div class="tip">Si Google demande une autorisation : <span class="m">Autoriser l'accès</span> → choisis ton compte → <span class="m">Paramètres avancés</span> → <span class="m">Accéder à … (non sécurisé)</span> → <span class="m">Autoriser</span>. C'est ton propre programme, c'est normal.</div>
+  </div></div>
+
+  <div class="step"><div class="n">5</div><div>
+    <h2>Vérifier</h2>
+    <p>Reviens sur cette page et appuie sur le bouton : elle vérifie toute seule si la nouvelle version est bien en ligne.</p>
+    <button class="btn ghost" id="check">🔄 Vérifier maintenant</button>
+  </div></div>
+</main>
+<script src="config.js?v=mj1"></script>
+<script>
+const API = window.AEROSOIN_API || "";
+document.getElementById("depl").textContent = (API.match(/\/s\/([^/]+)\//) || [, "AKfycbwHvmS4"])[1].slice(0, 12);
+async function check() {
+  const st = document.getElementById("st"); st.className = "status wait"; st.textContent = "⏳ Vérification de la version installée…";
+  try {
+    const d = await (await fetch(API + "?action=products&t=" + Date.now())).json();
+    if (d.version >= 4) { st.className = "status ok"; st.textContent = "✅ La version 4 est installée : paniers abandonnés, visites, suppression des commandes, catégories et avis sont actifs."; }
+    else { st.className = "status todo"; st.textContent = "🟡 L'ancienne version tourne encore. Suis les étapes ci-dessous (si tu viens de le faire, attends 1 minute et vérifie de nouveau)."; }
+  } catch (e) { st.className = "status todo"; st.textContent = "🟡 Impossible de vérifier pour le moment (connexion). Réessaie dans un instant."; }
+}
+document.getElementById("check").onclick = check; check();
+document.getElementById("copy").onclick = async () => {
+  const out = document.getElementById("copied"); out.textContent = "…";
+  try {
+    const code = await (await fetch("apps-script/Code.gs?t=" + Date.now())).text();
+    if (code.length < 1000) throw 0;
+    await navigator.clipboard.writeText(code);
+    out.textContent = "✓ Copié (" + Math.round(code.length / 1000) + " k caractères). Passe à l'étape 2.";
+  } catch (e) { out.style.color = "#991b1b"; out.textContent = "Copie impossible ici : utilise le lien juste en dessous."; }
+};
+</script>
+</body>
+</html>

@@ -120,7 +120,7 @@ function doGet(e) {
     const list = rows_(sheet_("Produits")).map(r => product_(r, false)).filter(p => p.active && p.id && p.name)
       .sort((a, b) => a.order - b.order)
       .map(p => { const rs = rev[p.id] || []; p.reviews = rs.slice(0, 30); p.rating = rs.length ? Math.round(rs.reduce((n, x) => n + x.rating, 0) / rs.length * 10) / 10 : 0; p.reviewCount = rs.length; return p; });
-    return json_({ ok: true, products: list });
+    return json_({ ok: true, version: 4, products: list });
   }
   return json_({ ok: false, error: "Action inconnue" });
 }
