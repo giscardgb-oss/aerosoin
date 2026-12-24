@@ -357,10 +357,23 @@ function chrome() {
   $("#menuBtn").onclick = () => {
     const d = document.createElement("div"); d.className = "drawer";
     d.innerHTML = `<nav><h3>Bonjour 👋</h3><a href="#/">Accueil</a><a href="#/categories">Toutes les catégories</a><a href="#/c/">Tous les produits</a><h4>Catégories</h4>${cats().map(c => `<a href="#/c/${encodeURIComponent(c)}">${CAT_ICON(c)} ${esc(c)} <span class="small">(${PRODUITS.filter(p => p.category === c).length})</span></a>`).join("")}<h4>Mon compte</h4><a href="#/panier">Mon panier</a><a href="${wa("Bonjour Aerosoin, j'ai une question.")}" target="_blank">Nous écrire sur WhatsApp</a></nav>`;
-    d.onclick = e => { if (e.target === d || e.target.tagName === "A") d.remove(); }; document.body.append(d);
+    d.onclick = e => {
+      const a = e.target.closest("a");
+      if (e.target === d) return d.remove();
+      if (!a) return;
+      const href = a.getAttribute("href") || "";
+      if (href.startsWith("#")) { e.preventDefault(); d.remove(); if (location.hash === href) render(); else location.hash = href; scrollTo(0, 0); }
+      else d.remove();
+    };
+    document.body.append(d);
   };
   saveCart();
 }
+// choisir une catégorie dans la liste ouvre directement sa page (ou lance la recherche si un mot est tapé)
+$("#scat").onchange = () => {
+  const q = $("#q").value.trim(), c = $("#scat").value;
+  location.hash = q ? "#/recherche?q=" + encodeURIComponent(q) + "&c=" + encodeURIComponent(c) : c ? "#/c/" + encodeURIComponent(c) : "#/categories";
+};
 $("#search").onsubmit = () => { const q = $("#q").value.trim(), c = $("#scat").value; location.hash = "#/recherche?q=" + encodeURIComponent(q) + "&c=" + encodeURIComponent(c); return false; };
 
 // ---------- éléments ----------
@@ -785,6 +798,7 @@ function render() {
     title = "Catégories – Aerosoin";
   } else if (h.startsWith("#/c/")) {
     const c = decodeURIComponent(h.slice(4)), others = cats().filter(x => x !== c);
+    if ($("#scat")) $("#scat").value = cats().includes(c) ? c : "";
     v.innerHTML = (c ? `<div class="crumbs"><a href="#/">Accueil</a> › <a href="#/categories">Catégories</a> › ${esc(c)}</div>` : "") +
       listing(c ? `${CAT_ICON(c)} ${c}` : "Tous nos produits", c ? PRODUITS.filter(p => p.category === c) : PRODUITS) +
       (c && others.length ? `<section class="panel"><h2>Autres catégories</h2><div class="chipsc">${others.map(x => `<a href="#/c/${encodeURIComponent(x)}">${CAT_ICON(x)} ${esc(x)}</a>`).join("")}</div></section>` : "");
