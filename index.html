@@ -338,7 +338,7 @@ const CATS = Object.assign({
 }, window.AEROSOIN_CATS || {});
 const withCat = list => list.map(p => ({ ...p, category: p.category || CATS[p.id] || BASE_CAT[p.id] || "" }));
 const CAT_ICON = c => /maison|f[êe]te/i.test(c) ? "🏠" : /t[ée]l[ée]phone|accessoire/i.test(c) ? "📱" : /s[ée]curit|surveill/i.test(c) ? "🛡️" : /photo|vid[ée]o/i.test(c) ? "🎥"
-  : /[ée]lectrom/i.test(c) ? "❄️" : /bien|sant|beaut/i.test(c) ? "💆" : /cuisine/i.test(c) ? "🍳" : /[ée]lectro/i.test(c) ? "🔌" : "🛍️";
+  : /[ée]lectrom/i.test(c) ? "❄️" : /parfum/i.test(c) ? "🌸" : /bien|sant|beaut/i.test(c) ? "💆" : /cuisine/i.test(c) ? "🍳" : /[ée]lectro/i.test(c) ? "🔌" : "🛍️";
 // produits du dernier chargement gardés sur le téléphone : affichage immédiat, mise à jour en arrière-plan
 const CACHED = store.get("aero_products");
 let LOADED = !API;
