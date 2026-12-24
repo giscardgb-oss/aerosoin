@@ -85,9 +85,10 @@
   /* ---- barre Commander (téléphone) ---- */
   .mbar { position:fixed; left:0; right:0; bottom:0; z-index:30; background:#fff; box-shadow:0 -6px 20px rgba(0,0,0,.14); padding:10px 12px calc(10px + env(safe-area-inset-bottom)); display:flex; align-items:center; gap:10px; transform:translateY(110%); transition:transform .3s ease; }
   .mbar.show { transform:none; }
-  .mbar .mp { flex:1; min-width:0; } .mbar .mp b { font-size:20px; display:block; } .mbar .mp span { font-size:12px; color:var(--muted); display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .mbar .mp { flex:1; min-width:0; } .mbar .mp b { font-size:18px; display:block; white-space:nowrap; } .mbar .mp span { font-size:12px; color:var(--muted); display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .mbar .mb { background:var(--orange); border:0; border-radius:99px; padding:12px 20px; font-weight:700; }
-  .mbar .mw { width:46px; height:46px; border-radius:50%; background:var(--wa); display:grid; place-items:center; flex:none; } .mbar .mw svg { width:24px; height:24px; fill:#fff; }
+  .mbar .mw { height:46px; border-radius:99px; background:var(--wa); display:flex; align-items:center; gap:6px; padding:0 14px; flex:none; color:#fff; font-weight:700; font-size:14px; text-decoration:none; } .mbar .mw svg { width:22px; height:22px; fill:#fff; }
+  @media (max-width:380px) { .mbar .mw span { display:none; } .mbar .mw { padding:0 12px; } .mbar .mb { padding:12px 16px; } }
   @media (min-width:981px) { .mbar { display:none; } }
   body.has-bar .float { bottom:86px; }
   /* ---- en-tête ---- */
@@ -165,7 +166,13 @@
   .info hr { border:0; border-top:1px solid var(--line); margin:10px 0; }
   .info ul { padding-left:18px; margin:6px 0; } .info li { margin:4px 0; }
   .note { background:#f0f8ff; border:1px solid #c5e1f5; padding:8px 10px; border-radius:6px; font-size:13px; }
-  .buy { border:1px solid var(--line); border-radius:8px; padding:16px; align-self:start; display:grid; gap:10px; position:sticky; top:120px; }
+  .buy { border:1px solid var(--line); border-radius:8px; padding:16px; align-self:start; display:grid; gap:10px; }
+  .deal { background:#fff7e6; border:1.5px dashed #f0a020; border-radius:10px; padding:10px 12px; font-size:14px; line-height:1.4; }
+  .deal b { color:#b45309; } .deal s { color:#6b7280; } .deal button { margin-top:6px; background:#fff; border:1.5px solid #f0a020; color:#b45309; border-radius:99px; padding:5px 12px; font-weight:700; cursor:pointer; }
+  .xf { display:grid; gap:9px; border:2px solid var(--orange); border-radius:12px; padding:12px; background:#fffdf8; }
+  .xf .xh { font-weight:800; font-size:16px; } .xf .xh span { font-weight:400; font-size:13px; color:var(--muted); }
+  .xf .fld input, .xf .fld select { padding:10px 0 !important; }
+  .xf .xtot { font-size:13px; color:var(--muted); text-align:center; }
   .buy select { padding:8px; border-radius:8px; border:1px solid #d5d9d9; background:#f0f2f2; box-shadow:0 2px 5px rgba(15,17,17,.15); }
   .btn { border:0; border-radius:20px; padding:10px 14px; width:100%; font-size:14px; }
   .btn.y { background:var(--yellow); } .btn.y:hover { background:#f7ca00; } .btn.o { background:var(--orange); } .btn.o:hover { background:#fa8900; }
@@ -477,7 +484,7 @@ function productPage(p) {
       <div class="rate">${p.reviewCount ? `${String(p.rating).replace(".", ",")} ${stars(p.rating)} <a href="#avis" onclick="document.getElementById('avis').scrollIntoView({behavior:'smooth'});return false">${p.reviewCount} avis</a>` : `<a href="#avis" onclick="document.getElementById('avis').scrollIntoView({behavior:'smooth'});return false">Soyez le premier à donner votre avis</a>`}</div>
       ${p.tag ? `<span class="tag" style="margin-top:6px">${esc(p.tag)}</span>` : ""}
       <hr>
-      ${p.price ? `<div>${price(p.price, true)}</div><div class="small" style="margin-top:6px">2 articles ou plus : <b>500 FCFA de remise</b></div>` : `<div class="ask" style="font-size:18px">Prix sur WhatsApp</div>`}
+      ${p.price ? `<div>${price(p.price, true)}</div><div class="small" style="margin-top:6px">🎁 2 articles : <b>${fcfa(lineTotal(p, 2))}</b> au lieu de <s>${fcfa(p.price * 2)}</s></div>` : `<div class="ask" style="font-size:18px">Prix sur WhatsApp</div>`}
       <p style="margin:10px 0 0"><b>Paiement à la livraison</b> au Bénin : vous payez seulement quand vous recevez.</p>
       <hr>
       <h3 style="margin:6px 0">À propos de cet article</h3>
@@ -487,13 +494,25 @@ function productPage(p) {
     <div class="buy">
       ${p.price ? `
         ${price(p.price, true)}
+        <div class="deal"><b>🎁 Prenez-en 2 :</b> ${fcfa(lineTotal(p, 2))} <s>${fcfa(p.price * 2)}</s><br><span class="small">500 FCFA de remise dès 2 articles</span><br><button type="button" id="take2">Choisir 2 articles</button></div>
         <div style="font-size:14px">🚚 <b>Livraison gratuite</b> à Cotonou et Calavi, <b>aujourd'hui ou demain</b>.</div>
         <div class="small">Autres villes : envoi par agence en 24 à 72 h.</div>
         <div class="green" style="font-size:18px">Disponible</div>
         <label style="font-weight:400">Quantité : <select id="qty">${q}</select></label>
-        <button class="btn y" id="addBtn">Ajouter au panier</button>
-        <button class="btn o" id="buyBtn">Acheter maintenant</button>
+        <form class="xf" id="xf" novalidate>
+          <div class="xh">⚡ Commande express <span>· 30 secondes</span></div>
+          <label class="fld">Nom complet<div class="in"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><input name="nom" autocomplete="name" placeholder="Ex. Awa Kpossou"></div></label>
+          <label class="fld">Téléphone (WhatsApp)<div class="in"><select name="ind" class="ind">${PAYS.map(c => `<option value="${c[0]}"${c[0] === "BJ" ? " selected" : ""}>${flag(c[0])} +${c[2]}</option>`).join("")}</select><input name="tel" inputmode="tel" placeholder="01 XX XX XX XX" autocomplete="tel-national"></div></label>
+          <label class="fld">Ville<div class="in"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.1-7-11a7 7 0 1 1 14 0c0 4.9-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg><select name="ville"><option>Cotonou</option><option>Abomey-Calavi</option><option>Porto-Novo</option><option>Ouidah</option><option>Bohicon</option><option>Parakou</option><option value="">Autre ville…</option></select></div></label>
+          <label class="fld" data-autre hidden>Nom de la ville<div class="in"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.1-7-11a7 7 0 1 1 14 0c0 4.9-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg><input name="autre" placeholder="Votre ville au Bénin"></div></label>
+          <label class="fld">Quartier ou adresse<div class="in"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><input name="quartier" placeholder="Ex. Akpakpa, près du marché"></div></label>
+          <div class="err" id="xerr"></div>
+          <button class="btn o" id="xgo" style="font-weight:700;padding:13px">Commander · ${fcfa(p.price)}</button>
+          <div class="xtot" id="xliv">🚚 Livraison gratuite · vous payez à la réception</div>
+          <div class="secure">🔒 Aucun paiement en ligne · Livraison hors du Bénin : passez par le panier</div>
+        </form>
         <div class="or">ou</div>
+        <button class="btn y" id="addBtn">Ajouter au panier</button>
         <a class="btn waol" id="waBuy" target="_blank" href="#"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2c.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>Commander sur WhatsApp</a>
         <div class="kv"><span>Paiement</span><b>À la livraison (Bénin)</b><span>Expédié par</span><b>Aerosoin</b><span>Vendu par</span><b>Aerosoin</b></div>
         <a class="small" style="color:var(--link)" href="${wa("Bonjour Aerosoin, j'ai une question sur : " + p.name)}" target="_blank">Une question sur ce produit ? WhatsApp</a>`
@@ -510,8 +529,8 @@ function faqBlock(p) {
   const qa = [
     ["Quand vais-je être livré ?", "À Cotonou et Abomey-Calavi : aujourd'hui ou demain, et la livraison est gratuite. Dans les autres villes du Bénin : envoi par agence en 24 à 72 h, les frais d'envoi sont à votre charge."],
     ["Comment je paie ?", "Au Bénin, vous payez seulement à la livraison, quand vous recevez le produit. Pour une livraison hors du Bénin, le paiement se fait avant l'envoi et se confirme avec nous sur WhatsApp."],
-    ["Comment commander ?", "Cliquez sur « Acheter maintenant », indiquez votre nom, votre numéro et votre adresse, puis validez : c'est fait en 1 minute. Vous préférez ? Cliquez sur « Commander sur WhatsApp » et écrivez-nous directement."],
-    ["Y a-t-il une remise si j'en prends plusieurs ?", "Oui : à partir de 2 articles du même produit, vous avez 500 FCFA de remise."],
+    ["Comment commander ?", "Remplissez la « Commande express » sur cette page : votre nom, votre numéro, votre ville et votre quartier, puis cliquez sur « Commander ». C'est fait en 30 secondes. Vous préférez ? Cliquez sur « Commander sur WhatsApp » et écrivez-nous directement."],
+    ["Y a-t-il une remise si j'en prends plusieurs ?", `Oui : à partir de 2 articles du même produit, vous avez 500 FCFA de remise${p.price ? ` (2 articles = ${fcfa(lineTotal(p, 2))} au lieu de ${fcfa(p.price * 2)})` : ""}.`],
     ["J'ai une autre question sur ce produit", `Écrivez-nous sur <a style="color:var(--link)" href="${wa("Bonjour Aerosoin, j'ai une question sur : " + p.name)}" target="_blank">WhatsApp au 01 52 72 37 78</a>, nous répondons vite.`]];
   return `<section class="panel faq"><h2>Questions fréquentes</h2>${qa.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</section>`;
 }
@@ -535,10 +554,11 @@ function mobileBar(p) {
   document.querySelectorAll(".mbar").forEach(x => x.remove()); document.body.classList.remove("has-bar");
   if (!p.price) return;
   const b = document.createElement("div"); b.className = "mbar";
-  b.innerHTML = `<div class="mp"><b>${fcfa(p.price)}</b><span>Paiement à la livraison · ${esc(p.name)}</span></div><button class="mb">Acheter</button>
-    <a class="mw" target="_blank" aria-label="Commander sur WhatsApp" href="${wa(`Bonjour Aerosoin, je souhaite commander :\n• ${p.name} × 1 : ${fcfa(p.price)}\nPaiement à la livraison. Merci de me recontacter.`)}"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm4.5 12.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2c.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg></a>`;
+  b.innerHTML = `<div class="mp"><b>${fcfa(p.price)}</b><span>Paiement à la livraison · ${esc(p.name)}</span></div><button class="mb">Commander</button>
+    <a class="mw" target="_blank" aria-label="Commander sur WhatsApp" href="${wa(`Bonjour Aerosoin, je souhaite commander :\n• ${p.name} × 1 : ${fcfa(p.price)}\nPaiement à la livraison. Merci de me recontacter.`)}"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm4.5 12.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2c.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg><span>WhatsApp</span></a>`;
   document.body.append(b); document.body.classList.add("has-bar");
-  b.querySelector(".mb").onclick = () => { addToCart(p.id, +($("#qty") ? $("#qty").value : 1)); location.hash = "#/panier"; };
+  b.querySelector(".mb").onclick = () => { const x = $("#xf"); if (!x) { addToCart(p.id, 1); location.hash = "#/panier"; return; } x.scrollIntoView({ behavior: "smooth", block: "center" }); setTimeout(() => x.nom.focus({ preventScroll: true }), 450); };
+  b.querySelector(".mw").onclick = () => { const q = $("#qty") ? +$("#qty").value : 1; b.querySelector(".mw").href = wa(`Bonjour Aerosoin, je souhaite commander :\n• ${p.name} × ${q} : ${fcfa(lineTotal(p, q))}\nPaiement à la livraison. Merci de me recontacter.`); };
   const box = $(".buy");
   if (box && "IntersectionObserver" in window) new IntersectionObserver(([e]) => b.classList.toggle("show", !e.isIntersecting && e.boundingClientRect.top < 0 || !e.isIntersecting && e.boundingClientRect.top > innerHeight), { threshold: 0 }).observe(box);
   else b.classList.add("show");
@@ -601,6 +621,42 @@ function wireReview(p) {
   };
 }
 
+// ---- envoi d'une commande (panier ou commande express) ----
+async function sendOrder(lines, info, cid) {
+  let num = "AE-" + new Date().toISOString().slice(2, 10).replace(/-/g, "") + "-" + Math.floor(1000 + Math.random() * 9000), saved = false;
+  const total = lines.reduce((s, l) => s + lineTotal(l.p, l.q), 0);
+  if (API) try {
+    const ctl = new AbortController(); setTimeout(() => ctl.abort(), 12000);
+    const post = body => fetch(API, { method: "POST", signal: ctl.signal, body: JSON.stringify(body) }).then(x => x.json());
+    const r = await post({ action: "order", cartId: cid, items: lines.map(l => ({ productId: l.p.id, quantity: l.q })), ...info });
+    if (r.ok) { num = r.number; saved = true; }
+    else if (r.error === "Produit indisponible") {
+      // ancien programme Google (sans panier) : une commande par produit
+      const nums = [];
+      for (const l of lines) { const x = await post({ action: "order", productId: l.p.id, quantity: l.q, ...info }); if (!x.ok) throw new Error(x.error); nums.push(x.number); }
+      num = nums.join(", "); saved = true;
+    }
+  } catch {}
+  if (!saved) try {
+    const ctl = new AbortController(); setTimeout(() => ctl.abort(), 8000);
+    const res = await (await fetch(`https://formsubmit.co/ajax/${ORDER_EMAIL}`, { method: "POST", signal: ctl.signal, headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ Commande: num, Articles: lines.map(l => `${l.p.name} × ${l.q}`).join(" ; "), Total: fcfa(total), Nom: info.name, "Téléphone": info.phone, Pays: info.country,
+        Ville: info.city, "Quartier / adresse": info.district, Paiement: info.payment, _subject: `🛒 Nouvelle commande ${num}`, _template: "table", _captcha: "false" }) })).json();
+    saved = String(res.success) === "true";
+  } catch {}
+  const abroad = info.country !== "Bénin";
+  const msg = `Bonjour Aerosoin, j'ai passé la commande ${num} :\n` + lines.map(l => `• ${l.p.name} × ${l.q} : ${fcfa(lineTotal(l.p, l.q))}`).join("\n") +
+    `\nTotal : ${fcfa(total)}` + (abroad ? " + frais d'envoi (paiement avant l'envoi)" : " (paiement à la livraison)") +
+    `\nNom : ${info.name}\nTél : ${info.phone}\nAdresse : ${info.city}, ${info.country} – ${info.district}`;
+  return { num, saved, total, msg, abroad };
+}
+const cartId = () => { let cid = store.get("aero_cid"); if (!cid) { cid = "P" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); store.set("aero_cid", cid); } return cid; };
+function orderDone(o, lines, info) {
+  try { localStorage.removeItem("aero_cid"); } catch {}
+  store.set("aero_last", { num: o.num, total: o.total, abroad: o.abroad, phone: info.phone, city: info.city, lines: lines.map(l => ({ name: l.p.name, q: l.q, t: lineTotal(l.p, l.q) })), link: wa(o.msg) });
+  location.hash = "#/merci";
+}
+
 function cartPage() {
   if (!cart.length) return `<div class="cartwrap"><div class="box"><h1 style="margin-top:0">Votre panier est vide</h1><p><a style="color:var(--link)" href="#/">Continuer vos achats</a></p></div></div>`;
   const lines = cart.map(l => ({ ...l, p: byId(l.id) }));
@@ -653,7 +709,7 @@ function wireCart() {
   f.pays.onchange = () => { f.ind.value = f.pays.value; f.tel.placeholder = abroad() ? "Numéro" : "01 XX XX XX XX"; refresh(); };
   f.ville.onchange = refresh; f.autre.oninput = refresh; refresh();
   // ---- panier non terminé : enregistré dès que le numéro est complet, pour pouvoir aider le client ----
-  let cid = store.get("aero_cid"); if (!cid) { cid = "P" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); store.set("aero_cid", cid); }
+  const cid = cartId();
   let lastSent = "", tmr = null;
   const snapshot = () => {
     const phone = fullPhone(f.tel.value, f.ind.value); if (!phone || !cart.length) return null;
@@ -677,41 +733,65 @@ function wireCart() {
     if (!ville()) return err.textContent = "Indiquez votre ville.";
     if (f.quartier.value.trim().length < 2) return err.textContent = "Indiquez votre quartier ou adresse.";
     err.textContent = ""; const go = $("#go"), label = go.textContent; go.disabled = true; go.textContent = "Envoi…";
-    const lines = cart.map(l => ({ p: byId(l.id), q: l.q })), total = lines.reduce((s, l) => s + lineTotal(l.p, l.q), 0);
+    const lines = cart.map(l => ({ p: byId(l.id), q: l.q }));
     const country = PAYS.find(c => c[0] === f.pays.value)[1], payment = abroad() ? "Avant l'envoi (hors Bénin)" : "À la livraison";
     const info = { name: f.nom.value.trim(), phone, country, city: ville(), district: f.quartier.value.trim(), payment };
-    let num = "AE-" + new Date().toISOString().slice(2, 10).replace(/-/g, "") + "-" + Math.floor(1000 + Math.random() * 9000), saved = false;
-    if (API) try {
-      const ctl = new AbortController(); setTimeout(() => ctl.abort(), 12000);
-      const post = body => fetch(API, { method: "POST", signal: ctl.signal, body: JSON.stringify(body) }).then(x => x.json());
-      const r = await post({ action: "order", cartId: cid, items: cart.map(l => ({ productId: l.id, quantity: l.q })), ...info });
-      if (r.ok) { num = r.number; saved = true; }
-      else if (r.error === "Produit indisponible") {
-        // ancien programme Google (sans panier) : une commande par produit, chacune enregistrée avec son e-mail
-        const nums = [];
-        for (const l of cart) { const x = await post({ action: "order", productId: l.id, quantity: l.q, ...info }); if (!x.ok) throw new Error(x.error); nums.push(x.number); }
-        num = nums.join(", "); saved = true;
-      }
-    } catch {}
-    if (!saved) try {
-      const ctl = new AbortController(); setTimeout(() => ctl.abort(), 8000);
-      const res = await (await fetch(`https://formsubmit.co/ajax/${ORDER_EMAIL}`, { method: "POST", signal: ctl.signal, headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ Commande: num, Articles: lines.map(l => `${l.p.name} × ${l.q}`).join(" ; "), Total: fcfa(total), Nom: info.name, "Téléphone": phone, Pays: country,
-          Ville: info.city, "Quartier / adresse": info.district, Paiement: payment, _subject: `🛒 Nouvelle commande ${num}`, _template: "table", _captcha: "false" }) })).json();
-      saved = String(res.success) === "true";
-    } catch {}
-    const msg = `Bonjour Aerosoin, j'ai passé la commande ${num} :\n` + lines.map(l => `• ${l.p.name} × ${l.q} : ${fcfa(lineTotal(l.p, l.q))}`).join("\n") +
-      `\nTotal : ${fcfa(total)}` + (abroad() ? " + frais d'envoi (paiement avant l'envoi)" : " (paiement à la livraison)") +
-      `\nNom : ${info.name}\nTél : ${phone}\nAdresse : ${info.city}, ${country} – ${info.district}`;
-    if (!saved) {
+    const o = await sendOrder(lines, info, cid);
+    if (!o.saved) {
       // aucun enregistrement possible : on ne perd pas la commande, le client l'envoie lui-même
       go.disabled = false; go.textContent = label;
-      err.innerHTML = `La commande n'a pas pu être enregistrée (connexion). <a class="btn wa" style="margin-top:8px" href="${wa(msg)}" target="_blank">Envoyer ma commande sur WhatsApp</a>`;
+      err.innerHTML = `La commande n'a pas pu être enregistrée (connexion). <a class="btn wa" style="margin-top:8px" href="${wa(o.msg)}" target="_blank">Envoyer ma commande sur WhatsApp</a>`;
       return;
     }
-    cart = []; saveCart(); lastSent = "x"; clearTimeout(tmr); try { localStorage.removeItem("aero_cid"); } catch {}
-    store.set("aero_last", { num, total, abroad: abroad(), phone, city: info.city, lines: lines.map(l => ({ name: l.p.name, q: l.q, t: lineTotal(l.p, l.q) })), link: wa(msg) });
-    location.hash = "#/merci";
+    cart = []; saveCart(); lastSent = "x"; clearTimeout(tmr);
+    orderDone(o, lines, info);
+  };
+}
+
+// ---- commande express sur la fiche produit ----
+function wireExpress(p) {
+  const f = $("#xf"); if (!f) return;
+  const qty = () => +$("#qty").value;
+  const ville = () => f.ville.value || f.autre.value.trim();
+  const refresh = () => {
+    const q = qty(), t = lineTotal(p, q), v = ville();
+    $("#xgo").textContent = `Commander${q > 1 ? " " + q + " articles" : ""} · ${fcfa(t)}`;
+    f.querySelector("[data-autre]").hidden = !!f.ville.value;
+    $("#xliv").textContent = (q >= 2 ? `🎁 Remise de 500 FCFA incluse · ` : "") + (!v || FREE_CITIES.includes(v) ? "🚚 Livraison gratuite · vous payez à la réception" : "🚚 Envoi par agence, frais confirmés sur WhatsApp · paiement à la réception");
+  };
+  $("#qty").addEventListener("change", refresh); f.ville.onchange = refresh; f.autre.oninput = refresh; refresh();
+  $("#take2").onclick = () => { $("#qty").value = "2"; $("#qty").dispatchEvent(new Event("change")); f.scrollIntoView({ behavior: "smooth", block: "center" }); };
+  // client qui commence sans finir : enregistré dans « Paniers » dès que le numéro est complet
+  const cid = cartId(); let lastSent = "", tmr = null;
+  const sendCart = beacon => {
+    const phone = fullPhone(f.tel.value, f.ind.value); if (!API || !phone) return;
+    const body = JSON.stringify({ action: "cart", id: cid, name: f.nom.value.trim(), phone, country: "Bénin", city: ville(), district: f.quartier.value.trim(), items: [{ productId: p.id, quantity: qty() }] });
+    if (body === lastSent) return; lastSent = body;
+    try { if (beacon && navigator.sendBeacon) navigator.sendBeacon(API, new Blob([body], { type: "text/plain" })); else fetch(API, { method: "POST", body, keepalive: true }).catch(() => {}); } catch {}
+  };
+  f.addEventListener("input", () => { $("#xerr").textContent = ""; clearTimeout(tmr); tmr = setTimeout(() => sendCart(false), 1500); });
+  f.addEventListener("change", () => { clearTimeout(tmr); tmr = setTimeout(() => sendCart(false), 600); });
+  const leave = () => { if (document.visibilityState === "hidden" && $("#xf")) sendCart(true); };
+  document.addEventListener("visibilitychange", leave);
+  addEventListener("hashchange", () => { clearTimeout(tmr); if (lastSent !== "x") sendCart(true); document.removeEventListener("visibilitychange", leave); }, { once: true });
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const err = $("#xerr"), phone = fullPhone(f.tel.value, f.ind.value);
+    if (f.nom.value.trim().length < 2) { f.nom.focus(); return err.textContent = "Indiquez votre nom."; }
+    if (!phone) { f.tel.focus(); return err.textContent = "Numéro de téléphone invalide pour l'indicatif choisi."; }
+    if (!ville()) { f.autre.focus(); return err.textContent = "Indiquez votre ville."; }
+    if (f.quartier.value.trim().length < 2) { f.quartier.focus(); return err.textContent = "Indiquez votre quartier ou adresse."; }
+    err.textContent = ""; const go = $("#xgo"), label = go.textContent; go.disabled = true; go.textContent = "Envoi…";
+    const lines = [{ p, q: qty() }];
+    const info = { name: f.nom.value.trim(), phone, country: "Bénin", city: ville(), district: f.quartier.value.trim(), payment: "À la livraison" };
+    const o = await sendOrder(lines, info, cid);
+    if (!o.saved) {
+      go.disabled = false; go.textContent = label;
+      err.innerHTML = `La commande n'a pas pu être enregistrée (connexion). <a class="btn wa" style="margin-top:8px" href="${wa(o.msg)}" target="_blank">Envoyer ma commande sur WhatsApp</a>`;
+      return;
+    }
+    lastSent = "x"; clearTimeout(tmr);
+    orderDone(o, lines, info);
   };
 }
 
@@ -786,9 +866,9 @@ function render() {
       const tr = $("#track"); tr.onscroll = () => { $("#dots").textContent = Math.round(tr.scrollLeft / tr.clientWidth) + 1 + " / " + p.images.length; };
       if (p.price) {
         $("#addBtn").onclick = () => { const q = +$("#qty").value; addToCart(p.id, q); const im = [...document.querySelectorAll(".main-img, #track img")].find(x => x.offsetWidth); flyToCart(im); setTimeout(() => toast(p, q), 500); };
-        $("#buyBtn").onclick = () => { addToCart(p.id, +$("#qty").value); location.hash = "#/panier"; };
         const waLink = () => { const q = +$("#qty").value; $("#waBuy").href = wa(`Bonjour Aerosoin, je souhaite commander :\n• ${p.name} × ${q} : ${fcfa(lineTotal(p, q))}\nPaiement à la livraison. Merci de me recontacter.`); };
         $("#qty").addEventListener("change", waLink); waLink();
+        wireExpress(p);
       }
     }
   } else if (h.startsWith("#/panier")) { v.innerHTML = cartPage(); wireCart(); title = "Panier – Aerosoin"; }
