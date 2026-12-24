@@ -103,6 +103,14 @@
   .search input { flex:1; border:0; padding:0 12px; font-size:15px; min-width:0; outline:none; }
   .search button { background:#febd69; border:0; width:48px; display:grid; place-items:center; }
   .search:focus-within { box-shadow:0 0 0 3px var(--orange); }
+  .sugg { position:fixed; z-index:60; background:#fff; border-radius:0 0 10px 10px; box-shadow:0 12px 30px rgba(0,0,0,.25); overflow:hidden; max-height:70vh; overflow-y:auto; font-size:14px; }
+  .sugg a { display:flex; align-items:center; gap:10px; padding:8px 12px; color:#111; text-decoration:none; border-top:1px solid #f0f0f0; }
+  .sugg a:first-child { border-top:0; } .sugg a.on, .sugg a:hover { background:#fff4e0; }
+  .sugg img { width:44px; height:44px; object-fit:cover; border-radius:6px; flex:none; background:#f3f3f3; }
+  .sugg .sn { flex:1; min-width:0; line-height:1.3; } .sugg .sn b { color:#c45500; } .sugg .sp { font-weight:700; white-space:nowrap; }
+  .sugg .sc { font-size:12px; color:var(--muted); } .sugg .scat .ic { width:44px; text-align:center; font-size:22px; flex:none; }
+  .sugg .sall { justify-content:center; color:var(--link); font-weight:700; background:#fafafa; }
+  .sugg .snone { padding:12px; color:var(--muted); text-align:center; }
   .acct { font-size:12px; line-height:1.2; white-space:nowrap; padding:4px 6px; border:1px solid transparent; border-radius:3px; }
   .acct b { font-size:14px; display:block; }
   .cart { display:flex; align-items:flex-end; gap:2px; font-weight:800; padding:4px 6px; border:1px solid transparent; border-radius:3px; position:relative; }
@@ -381,7 +389,102 @@ $("#scat").onchange = () => {
   const q = $("#q").value.trim(), c = $("#scat").value;
   location.hash = q ? "#/recherche?q=" + encodeURIComponent(q) + "&c=" + encodeURIComponent(c) : c ? "#/c/" + encodeURIComponent(c) : "#/categories";
 };
-$("#search").onsubmit = () => { const q = $("#q").value.trim(), c = $("#scat").value; location.hash = "#/recherche?q=" + encodeURIComponent(q) + "&c=" + encodeURIComponent(c); return false; };
+$("#search").onsubmit = () => { const q = $("#q").value.trim(), c = $("#scat").value; hideSugg(); $("#q").blur(); location.hash = "#/recherche?q=" + encodeURIComponent(q) + "&c=" + encodeURIComponent(c); return false; };
+
+// ---------- recherche intelligente : début de mot, pluriel, fautes de frappe, mots proches ----------
+const STOP = new Set("de du des la le les un une et a au aux en pour avec l d sur par ou mon ma mes".split(" "));
+const toks = s => norm(s).replace(/[^a-z0-9]+/g, " ").split(" ").filter(w => w && !STOP.has(w));
+const stem = w => w.length > 3 ? w.replace(/[sx]$/, "") : w;
+// mots que les clients tapent souvent → mots présents dans les fiches
+const SYN = { habit: ["vetement"], linge: ["vetement", "rangement"], coffre: ["boite", "rangement"], caisse: ["boite", "rangement"], sac: ["rangement", "boite"],
+  rangement: ["boite"], cam: ["camera"], surveillance: ["camera"], securite: ["camera"], video: ["camera"], vlog: ["camera"], filmer: ["camera"],
+  chargeur: ["cable", "adaptateur", "charge"], cable: ["chargeur"], telephone: ["cable", "adaptateur"], phone: ["telephone", "cable"],
+  mixeur: ["batteur"], fouet: ["batteur", "mousseur"], gateau: ["batteur"], patisserie: ["batteur"], lait: ["mousseur"], cafe: ["mousseur"], mousse: ["mousseur"],
+  brume: ["humidificateur"], air: ["humidificateur"], senteur: ["parfum"], odeur: ["parfum"], fragrance: ["parfum"], boisson: ["distributeur", "globe"],
+  jus: ["distributeur", "globe"], fete: ["distributeur", "globe"], bouteille: ["distributeur"], cuisine: ["batteur", "mousseur"] };
+function lev(a, b) {
+  if (Math.abs(a.length - b.length) > 2) return 9;
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) { const cur = [i]; for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = cur; }
+  return prev[b.length];
+}
+function wordHit(q, words) {   // meilleure correspondance d'un mot tapé parmi les mots d'un champ
+  let best = 0; const sq = stem(q);
+  for (const w of words) {
+    const sw = stem(w); let sc = 0;
+    if (sw === sq || w === q) sc = 3;
+    else if (w.startsWith(q)) sc = q.length >= 2 ? 2.6 : 1.6;
+    else if (q.length >= 3 && w.includes(q)) sc = 1.4;
+    else if (q.length >= 4 && w.length >= 4 && lev(sq, sw.slice(0, Math.max(sq.length, sw.length))) <= (q.length >= 7 ? 2 : 1)) sc = 1.3;
+    else if (q.length >= 4 && w.length > q.length && lev(q, w.slice(0, q.length)) <= 1) sc = 1.2;   // début de mot avec une faute
+    if (sc > best) best = sc; if (best === 3) break;
+  }
+  return best;
+}
+const IDX = new WeakMap();
+function idx(p) {
+  let x = IDX.get(p); if (x) return x;
+  x = { name: toks(p.name), cat: toks([p.category, p.tag].join(" ")), body: toks([...(p.points || []), p.note].join(" ")) }; IDX.set(p, x); return x;
+}
+function scoreProduct(p, qws) {
+  const x = idx(p); let total = 0, hits = 0;
+  for (const q of qws) {
+    const alts = [q, ...(SYN[stem(q)] || SYN[q] || [])];
+    let best = 0;
+    for (const a of alts) { const k = a === q ? 1 : 0.8; best = Math.max(best, wordHit(a, x.name) * 3 * k, wordHit(a, x.cat) * 2 * k, wordHit(a, x.body) * k); }
+    if (best > 0) hits++; total += best;
+  }
+  if (!hits) return 0;
+  if (hits === qws.length) total += 6;           // tous les mots trouvés : en premier
+  const first = x.name[0] || "", q0 = qws[0];   // le produit commence par le mot tapé : il passe devant
+  if (first === q0 || stem(first) === stem(q0) || first.startsWith(q0)) total += 4;
+  return total;
+}
+function searchProducts(q, c) {
+  const qws = toks(q); const pool = PRODUITS.filter(p => !c || p.category === c);
+  if (!qws.length) return pool;
+  return pool.map(p => [p, scoreProduct(p, qws)]).filter(([, sc]) => sc >= 2).sort((a, b) => b[1] - a[1]).map(([p]) => p);
+}
+function markName(name, qws) {   // met en gras le début des mots qui correspondent
+  return name.split(/(\s+)/).map(w => {
+    const n = norm(w), m = n.match(/^[^a-z0-9]*/)[0].length, core = n.slice(m);
+    const q = qws.filter(q => core.startsWith(q)).sort((a, b) => b.length - a.length)[0];
+    return q ? esc(w.slice(0, m)) + "<b>" + esc(w.slice(m, m + q.length)) + "</b>" + esc(w.slice(m + q.length)) : esc(w);
+  }).join("");
+}
+// ---- suggestions pendant la frappe ----
+let suggBox = null, suggSel = -1;
+function hideSugg() { if (suggBox) { suggBox.remove(); suggBox = null; } suggSel = -1; }
+function placeSugg() { if (!suggBox) return; const r = $("#search").getBoundingClientRect(); Object.assign(suggBox.style, { left: r.left + "px", top: r.bottom + "px", width: r.width + "px" }); }
+function showSugg() {
+  const q = $("#q").value.trim(), c = $("#scat").value;
+  if (!q) return hideSugg();
+  const qws = toks(q), ps = searchProducts(q, c).slice(0, 6);
+  const cs = cats().filter(x => qws.length && toks(x).some(w => qws.some(q => w.startsWith(q) || (q.length >= 4 && lev(q, w.slice(0, q.length)) <= 1)))).slice(0, 2);
+  if (!suggBox) { suggBox = document.createElement("div"); suggBox.className = "sugg"; suggBox.setAttribute("role", "listbox"); document.body.append(suggBox); }
+  suggSel = -1;
+  suggBox.innerHTML = cs.map(x => `<a class="scat" href="#/c/${encodeURIComponent(x)}"><span class="ic">${CAT_ICON(x)}</span><span class="sn">Catégorie <b>${esc(x)}</b></span></a>`).join("") +
+    ps.map(p => `<a href="#/p/${p.id}"><img src="${esc(p.images[0])}" alt=""><span class="sn">${markName(p.name, qws)}<div class="sc">${esc(p.category || "")}</div></span><span class="sp">${p.price ? fcfa(p.price) : "Prix WhatsApp"}</span></a>`).join("") +
+    (ps.length || cs.length ? `<a class="sall" href="#/recherche?q=${encodeURIComponent(q)}&c=${encodeURIComponent(c)}">Voir tous les résultats pour « ${esc(q)} »</a>`
+      : `<div class="snone">Aucun produit pour « ${esc(q)} ». <a style="display:inline;padding:0;border:0;color:var(--link)" target="_blank" href="${wa("Bonjour Aerosoin, je cherche : " + q)}">Demandez-nous sur WhatsApp</a></div>`);
+  suggBox.querySelectorAll("a").forEach(a => a.addEventListener("mousedown", e => e.preventDefault()));
+  suggBox.querySelectorAll("a:not([target])").forEach(a => a.addEventListener("click", () => { hideSugg(); $("#q").blur(); }));
+  placeSugg();
+}
+$("#q").addEventListener("input", showSugg);
+$("#q").addEventListener("focus", () => { if ($("#q").value.trim()) showSugg(); });
+$("#q").addEventListener("blur", () => setTimeout(hideSugg, 150));
+$("#q").addEventListener("keydown", e => {
+  if (!suggBox) return; const items = [...suggBox.querySelectorAll("a")];
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    e.preventDefault();
+    suggSel = e.key === "ArrowDown" ? (suggSel + 1 >= items.length ? -1 : suggSel + 1) : (suggSel - 1 < -1 ? items.length - 1 : suggSel - 1);
+    items.forEach((a, i) => a.classList.toggle("on", i === suggSel)); if (items[suggSel]) items[suggSel].scrollIntoView({ block: "nearest" });
+  }
+  else if (e.key === "Enter" && items[suggSel]) { e.preventDefault(); items[suggSel].click(); }
+  else if (e.key === "Escape") hideSugg();
+});
+addEventListener("resize", placeSugg); addEventListener("scroll", placeSugg, { passive: true });
 
 // ---------- éléments ----------
 function card(p) {
@@ -846,7 +949,7 @@ function track(h) {
 }
 
 function render() {
-  document.querySelectorAll(".toast, .drawer, .mbar, .lb").forEach(t => t.remove()); document.body.classList.remove("has-bar"); document.body.style.overflow = "";
+  hideSugg(); document.querySelectorAll(".toast, .drawer, .mbar, .lb").forEach(t => t.remove()); document.body.classList.remove("has-bar"); document.body.style.overflow = "";
   let h = location.hash || "#/";
   if (!/^#[a-z0-9-]+$/.test(h)) track(h);
   if (/^#[a-z0-9-]+$/.test(h) && byId(h.slice(1))) { location.replace("#/p/" + h.slice(1)); return; }
@@ -885,10 +988,11 @@ function render() {
     if (c) title = c + " – Aerosoin";
   } else if (h.startsWith("#/recherche")) {
     const sp = new URLSearchParams(h.split("?")[1] || ""), q = sp.get("q") || "", c = sp.get("c") || "";
-    const words = norm(q).split(/\s+/).filter(Boolean);
-    const ps = PRODUITS.filter(p => (!c || p.category === c) && words.every(w => norm([p.name, p.tag, p.category, ...p.points].join(" ")).includes(w)));
+    const ps = searchProducts(q, c);
     $("#q").value = q; $("#scat").value = c;
-    v.innerHTML = listing(q ? `Résultats pour « ${q} »` : (c || "Tous nos produits"), ps, `${ps.length} résultat${ps.length > 1 ? "s" : ""}`);
+    v.innerHTML = listing(q ? `Résultats pour « ${q} »` : (c || "Tous nos produits"), ps, `${ps.length} résultat${ps.length > 1 ? "s" : ""}`) +
+      (!ps.length && PRODUITS.length ? `<section class="panel"><h2>Découvrez nos produits</h2><div class="row">${PRODUITS.slice(0, 10).map(card).join("")}</div></section>` : "");
+    title = (q ? q + " – " : "") + "Recherche – Aerosoin";
   } else { v.innerHTML = home(); wireHero(); }
   document.title = title;
   v.classList.remove("enter"); void v.offsetWidth; v.classList.add("enter");
