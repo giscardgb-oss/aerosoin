@@ -15,6 +15,10 @@ const V_COLS = ["Date", "Visiteur", "Page", "Produit ID", "Source", "Appareil"];
 const V_PAGES = ["accueil", "produit", "categorie", "recherche", "panier", "merci"];
 const C_COLS = ["ID", "Créé le", "Mis à jour", "Nom", "Téléphone", "Pays", "Ville", "Quartier", "Articles", "Total", "Statut", "Produits"];
 const C_STATUTS = ["Abandonné", "Relancé", "Commandé", "Ignoré"];
+// Le Bon Gadget (affiliation Amazon)
+const A_COLS = ["ID", "Nom", "Catégorie", "Lien Amazon", "Photos", "Accroche", "Points forts", "Mon avis", "Pour qui", "Étiquette", "Visible", "Ordre", "Créé le"];
+const K_COLS = ["Date", "Produit ID", "Source", "Visiteur", "Appareil"];
+const BG_PAGES = ["accueil", "produit", "categorie", "recherche"];
 
 // ---------- menu et installation ----------
 function onOpen() {
@@ -84,6 +88,9 @@ function upgrade_() {
   if (!sheet_("Avis") && sheet_("Produits")) ensureSheet_(SpreadsheetApp.getActive(), "Avis", R_COLS);
   if (!sheet_("Visites") && sheet_("Produits")) ensureSheet_(SpreadsheetApp.getActive(), "Visites", V_COLS);
   if (!sheet_("Paniers") && sheet_("Produits")) ensureSheet_(SpreadsheetApp.getActive(), "Paniers", C_COLS);
+  if (!sheet_("Affiliation") && sheet_("Produits")) ensureSheet_(SpreadsheetApp.getActive(), "Affiliation", A_COLS);
+  if (!sheet_("Clics Amazon") && sheet_("Produits")) ensureSheet_(SpreadsheetApp.getActive(), "Clics Amazon", K_COLS);
+  if (!sheet_("Visites Bon Gadget") && sheet_("Produits")) ensureSheet_(SpreadsheetApp.getActive(), "Visites Bon Gadget", V_COLS);
   const sh = sheet_("Produits");
   if (!sh || sh.getLastColumn() >= P_COLS.length) return;
   sh.getRange(1, 1, 1, P_COLS.length).setValues([P_COLS]).setFontWeight("bold").setBackground("#0f2147").setFontColor("#ffffff");
@@ -120,8 +127,9 @@ function doGet(e) {
     const list = rows_(sheet_("Produits")).map(r => product_(r, false)).filter(p => p.active && p.id && p.name)
       .sort((a, b) => a.order - b.order)
       .map(p => { const rs = rev[p.id] || []; p.reviews = rs.slice(0, 30); p.rating = rs.length ? Math.round(rs.reduce((n, x) => n + x.rating, 0) / rs.length * 10) / 10 : 0; p.reviewCount = rs.length; return p; });
-    return json_({ ok: true, version: 4, products: list });
+    return json_({ ok: true, version: 5, products: list });
   }
+  if (action === "aff") return json_({ ok: true, version: 5, products: affProducts_(false) });
   return json_({ ok: false, error: "Action inconnue" });
 }
 
@@ -134,6 +142,8 @@ function doPost(e) {
     if (d.action === "review") return json_(review_(d));
     if (d.action === "visit") return json_(visit_(d));
     if (d.action === "cart") return json_(cart_(d));
+    if (d.action === "affClick") return json_(affClick_(d));
+    if (d.action === "affVisit") return json_(affVisit_(d));
     const code = PropertiesService.getScriptProperties().getProperty("ADMIN_CODE");
     if (!code || d.code !== code) return json_({ ok: false, error: "Code admin incorrect", auth: false });
     switch (d.action) {
@@ -148,6 +158,9 @@ function doPost(e) {
       case "deleteProduct": return json_(deleteProduct_(d.id));
       case "upload": return json_(upload_(d));
       case "importOrders": return json_(importOrders_(d.orders));
+      case "affData": return json_({ ok: true, version: 5, products: affProducts_(true), clicks: affLog_("Clics Amazon", K_COLS.length), visits: affLog_("Visites Bon Gadget", V_COLS.length) });
+      case "affSave": return json_(affSave_(d.product));
+      case "affDelete": return json_(affDelete_(d.id));
     }
     return json_({ ok: false, error: "Action inconnue" });
   } catch (err) {
@@ -353,8 +366,9 @@ function upload_(d) {
   if (!m) return { ok: false, error: "Image non reconnue" };
   const bytes = Utilities.base64Decode(m[2]);
   if (bytes.length > 3 * 1024 * 1024) return { ok: false, error: "Image trop lourde" };
-  const it = DriveApp.getFoldersByName("Aerosoin photos");
-  const folder = it.hasNext() ? it.next() : DriveApp.createFolder("Aerosoin photos");
+  const dir = d.folder === "bongadget" ? "Le Bon Gadget photos" : "Aerosoin photos";
+  const it = DriveApp.getFoldersByName(dir);
+  const folder = it.hasNext() ? it.next() : DriveApp.createFolder(dir);
   const f = folder.createFile(Utilities.newBlob(bytes, m[1], slug_(d.name || "photo") + "-" + Date.now()));
   f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
   return { ok: true, url: "https://drive.google.com/thumbnail?id=" + f.getId() + "&sz=w1000" };
@@ -439,4 +453,57 @@ function deleteReview_(id) {
   if (!r) return { ok: false, error: "Avis introuvable" };
   sheet_("Avis").deleteRow(r._row);
   return { ok: true };
+}
+
+// ---------- Le Bon Gadget : produits d'affiliation Amazon ----------
+function amazonLink_(u) {
+  u = String(u || "").trim();
+  return /^https:\/\/(www\.)?(amazon\.(fr|com|co\.uk|de|es|it|ca|com\.be)|amzn\.(to|eu))\//i.test(u) ? u : "";
+}
+function affProducts_(admin) {
+  const sh = sheet_("Affiliation"); if (!sh) return [];
+  return rows_(sh).filter(r => r["ID"] && r["Nom"]).map(r => ({
+    id: String(r["ID"]), name: String(r["Nom"]), category: String(r["Catégorie"] || ""), link: amazonLink_(r["Lien Amazon"]), images: lines_(r["Photos"]),
+    hook: String(r["Accroche"] || ""), points: lines_(r["Points forts"]), review: String(r["Mon avis"] || ""), forWho: String(r["Pour qui"] || ""),
+    tag: String(r["Étiquette"] || ""), visible: !(r["Visible"] === false || r["Visible"] === "FALSE" || r["Visible"] === "Non"), order: num_(r["Ordre"]) || 999,
+    created: r["Créé le"] && r["Créé le"].getTime ? r["Créé le"].getTime() : 0
+  })).filter(p => admin || (p.visible && p.link)).sort((a, b) => a.order - b.order);
+}
+function affSave_(p) {
+  if (!p || String(p.name || "").trim().length < 2) return { ok: false, error: "Nom du produit manquant" };
+  const link = amazonLink_(p.link);
+  if (!link) return { ok: false, error: "Lien Amazon invalide (il doit commencer par https://amzn.to/ ou https://www.amazon.fr/)" };
+  const sh = sheet_("Affiliation"), all = rows_(sh);
+  let id = String(p.id || "").trim();
+  if (!id) { id = slug_(p.name); let n = 2; while (all.some(r => String(r["ID"]) === id)) id = slug_(p.name) + "-" + n++; }
+  const ex = all.find(r => String(r["ID"]) === id), cut = (x, n) => String(x || "").slice(0, n);
+  const row = [id, cut(p.name, 150).trim(), cut(p.category, 60).trim(), link, (p.images || []).slice(0, 8).join("\n"), cut(p.hook, 200), (p.points || []).slice(0, 8).map(x => cut(x, 200)).join("\n"),
+    cut(p.review, 2000), cut(p.forWho, 300), cut(p.tag, 30), p.visible !== false, p.order === undefined || p.order === null || p.order === "" ? all.length + 1 : Number(p.order), ex ? ex["Créé le"] : new Date()];
+  if (ex) sh.getRange(ex._row, 1, 1, A_COLS.length).setValues([row]); else sh.appendRow(row);
+  return { ok: true, id: id };
+}
+function affDelete_(id) {
+  const r = rows_(sheet_("Affiliation")).find(x => String(x["ID"]) === String(id));
+  if (!r) return { ok: false, error: "Produit introuvable" };
+  sheet_("Affiliation").deleteRow(r._row);
+  return { ok: true };
+}
+function affClick_(d) {
+  const cut = (s, n) => String(s || "").replace(/[\r\n\t]/g, " ").slice(0, n);
+  sheet_("Clics Amazon").appendRow([new Date(), cut(d.productId, 80), cut(d.source, 30) || "Direct", cut(d.visitor, 40), d.device === "Ordinateur" ? "Ordinateur" : "Mobile"]);
+  return { ok: true };
+}
+function affVisit_(d) {
+  const page = BG_PAGES.indexOf(d.page) >= 0 ? d.page : "accueil", cut = (s, n) => String(s || "").replace(/[\r\n\t]/g, " ").slice(0, n);
+  sheet_("Visites Bon Gadget").appendRow([new Date(), cut(d.visitor, 40), page, page === "produit" ? cut(d.productId, 80) : "", cut(d.source, 30) || "Direct", d.device === "Ordinateur" ? "Ordinateur" : "Mobile"]);
+  return { ok: true };
+}
+// 90 derniers jours : [date, ...colonnes suivantes]
+function affLog_(name, ncol) {
+  const sh = sheet_(name); if (!sh) return [];
+  const last = sh.getLastRow(); if (last < 2) return [];
+  const from = Math.max(2, last - 30000 + 1), since = Date.now() - 90 * 86400000;
+  return sh.getRange(from, 1, last - from + 1, ncol).getValues()
+    .filter(r => r[0] && typeof r[0].getTime === "function" && r[0].getTime() >= since)
+    .map(r => [r[0].getTime()].concat(r.slice(1).map(String)));
 }

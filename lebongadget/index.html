@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le Bon Gadget – Les trouvailles malines du quotidien</title>
+<meta name="description" content="Le Bon Gadget sélectionne des gadgets utiles et malins pour la maison, la cuisine, la voiture et la tech. On vous explique pourquoi on les aime, vous commandez sur Amazon.">
+<meta property="og:title" content="Le Bon Gadget – Les trouvailles malines du quotidien">
+<meta property="og:description" content="Des gadgets utiles, choisis pour vous. Commande, livraison et retours sur Amazon.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#1f5c46">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#fbf7f0; --card:#fff; --ink:#1d2a24; --muted:#5f6b65; --green:#1f5c46; --green2:#e3efe8; --coral:#ff6b4a; --coral2:#fff0eb; --sun:#ffd84d; --line:#ece4d6; --r:18px; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing:antialiased; }
+  a { color:inherit; }
+  img { display:block; max-width:100%; }
+  h1, h2, h3 { font-family:Fraunces, Georgia, serif; line-height:1.15; margin:0; letter-spacing:-.01em; }
+  .wrap { max-width:1180px; margin:0 auto; padding:0 20px; }
+  /* en-tête */
+  header.top { position:sticky; top:0; z-index:40; background:rgba(251,247,240,.92); backdrop-filter:blur(10px); border-bottom:1px solid var(--line); }
+  .bar { display:flex; align-items:center; gap:18px; height:70px; }
+  .logo { display:flex; align-items:center; gap:10px; text-decoration:none; font-family:Fraunces, serif; font-weight:800; font-size:23px; white-space:nowrap; }
+  .logo img { width:36px; height:36px; }
+  .logo em { font-style:normal; color:var(--coral); }
+  .sbox { flex:1; max-width:520px; margin-left:auto; position:relative; }
+  .sbox input { width:100%; height:46px; border:1.5px solid var(--line); border-radius:99px; padding:0 18px 0 46px; font:inherit; background:#fff; outline:none; transition:border .2s, box-shadow .2s; }
+  .sbox input:focus { border-color:var(--green); box-shadow:0 0 0 4px var(--green2); }
+  .sbox svg { position:absolute; left:16px; top:13px; width:20px; height:20px; stroke:var(--muted); fill:none; stroke-width:2.2; }
+  .sugg { position:absolute; left:0; right:0; top:52px; background:#fff; border:1px solid var(--line); border-radius:16px; box-shadow:0 18px 40px rgba(29,42,36,.16); overflow:hidden; }
+  .sugg a { display:flex; align-items:center; gap:12px; padding:9px 14px; text-decoration:none; border-top:1px solid #f4efe6; }
+  .sugg a:first-child { border-top:0; } .sugg a:hover, .sugg a.on { background:var(--green2); }
+  .sugg img { width:42px; height:42px; border-radius:10px; object-fit:cover; background:#f3eee4; }
+  .sugg b { color:var(--green); } .sugg .all { justify-content:center; font-weight:600; color:var(--green); }
+  .sugg .none { padding:14px; color:var(--muted); text-align:center; }
+  nav.cats { display:flex; gap:8px; overflow-x:auto; padding:10px 0 12px; scrollbar-width:none; }
+  nav.cats::-webkit-scrollbar { display:none; }
+  .chip { flex:none; padding:7px 15px; border-radius:99px; border:1.5px solid var(--line); background:#fff; text-decoration:none; font-size:14px; font-weight:500; transition:all .2s; }
+  .chip:hover { border-color:var(--green); } .chip.on { background:var(--green); border-color:var(--green); color:#fff; }
+  @media (max-width:700px) { .bar { flex-wrap:wrap; height:auto; padding:12px 0 4px; gap:10px; } .sbox { order:3; flex-basis:100%; max-width:none; } .logo { font-size:21px; } }
+  /* accueil */
+  .hero { display:grid; grid-template-columns:1.1fr .9fr; gap:40px; align-items:center; padding:56px 0 40px; }
+  .hero .kick { display:inline-flex; gap:8px; align-items:center; background:var(--coral2); color:#c2410c; font-weight:600; font-size:13px; padding:6px 12px; border-radius:99px; }
+  .hero h1 { font-size:clamp(36px, 5.4vw, 62px); margin:16px 0 14px; font-weight:800; }
+  .hero h1 span { background:linear-gradient(transparent 62%, var(--sun) 62%); }
+  .hero p { font-size:18px; color:var(--muted); max-width:520px; margin:0 0 24px; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; border:0; border-radius:99px; padding:14px 24px; font:600 16px Inter, sans-serif; text-decoration:none; cursor:pointer; transition:transform .15s, box-shadow .2s, background .2s; }
+  .btn:hover { transform:translateY(-2px); }
+  .btn.g { background:var(--green); color:#fff; box-shadow:0 8px 20px rgba(31,92,70,.25); }
+  .btn.c { background:var(--coral); color:#fff; box-shadow:0 10px 24px rgba(255,107,74,.35); }
+  .btn.c:hover { background:#f25633; }
+  .btn.o { background:#fff; border:1.5px solid var(--line); }
+  .mosaic { display:grid; grid-template-columns:1fr 1fr; gap:14px; transform:rotate(2deg); }
+  .mosaic a { aspect-ratio:1; border-radius:var(--r); overflow:hidden; background:#fff; box-shadow:0 12px 30px rgba(29,42,36,.12); animation:float 6s ease-in-out infinite; }
+  .mosaic a:nth-child(2) { animation-delay:-1.5s; margin-top:30px; } .mosaic a:nth-child(3) { animation-delay:-3s; margin-top:-30px; } .mosaic a:nth-child(4) { animation-delay:-4.5s; }
+  .mosaic img { width:100%; height:100%; object-fit:cover; }
+  .mosaic .ph { display:grid; place-items:center; height:100%; font-size:54px; background:linear-gradient(135deg, var(--green2), var(--coral2)); }
+  @keyframes float { 50% { transform:translateY(-8px); } }
+  @media (max-width:860px) { .hero { grid-template-columns:1fr; padding:32px 0 20px; } .mosaic { max-width:420px; } }
+  .steps { display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; margin:20px 0 50px; }
+  .step { background:#fff; border:1px solid var(--line); border-radius:var(--r); padding:20px; }
+  .step b { display:grid; place-items:center; width:38px; height:38px; border-radius:12px; background:var(--green2); color:var(--green); font-family:Fraunces, serif; font-size:19px; margin-bottom:10px; }
+  .step h3 { font-size:19px; margin-bottom:4px; } .step p { margin:0; color:var(--muted); font-size:15px; }
+  @media (max-width:760px) { .steps { grid-template-columns:1fr; } }
+  .sec { margin:10px 0 50px; }
+  .sec .head { display:flex; align-items:end; justify-content:space-between; gap:12px; margin-bottom:18px; }
+  .sec h2 { font-size:clamp(26px, 3.4vw, 36px); }
+  .sec .head p { margin:4px 0 0; color:var(--muted); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:20px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:var(--r); overflow:hidden; text-decoration:none; display:flex; flex-direction:column; transition:transform .25s, box-shadow .25s; opacity:0; transform:translateY(14px); animation:rise .5s ease forwards; }
+  .card:hover { transform:translateY(-5px); box-shadow:0 18px 36px rgba(29,42,36,.13); }
+  @keyframes rise { to { opacity:1; transform:none; } }
+  .card .im { aspect-ratio:1; background:#f3eee4; position:relative; overflow:hidden; }
+  .card .im img { width:100%; height:100%; object-fit:cover; transition:transform .5s; } .card:hover .im img { transform:scale(1.05); }
+  .tag { position:absolute; left:12px; top:12px; background:var(--sun); color:var(--ink); font-size:12px; font-weight:700; padding:4px 10px; border-radius:99px; }
+  .card .tx { padding:14px 16px 16px; display:flex; flex-direction:column; gap:6px; flex:1; }
+  .card .ct { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--green); font-weight:700; }
+  .card h3 { font-size:18px; }
+  .card p { margin:0; color:var(--muted); font-size:14px; flex:1; }
+  .card .go { font-weight:600; color:var(--coral); font-size:14px; margin-top:4px; }
+  .empty { background:#fff; border:1.5px dashed var(--line); border-radius:var(--r); padding:40px 20px; text-align:center; color:var(--muted); }
+  .skel { aspect-ratio:.78; border-radius:var(--r); background:linear-gradient(90deg, #f1ebe0 25%, #f8f3ea 50%, #f1ebe0 75%); background-size:200% 100%; animation:sk 1.2s infinite; }
+  @keyframes sk { to { background-position:-200% 0; } }
+  /* fiche produit */
+  .crumbs { font-size:14px; color:var(--muted); padding:20px 0 6px; } .crumbs a { text-decoration:none; color:var(--green); }
+  .pp { display:grid; grid-template-columns:1fr 1fr; gap:44px; padding:10px 0 40px; align-items:start; }
+  @media (max-width:860px) { .pp { grid-template-columns:1fr; gap:22px; } }
+  .gal .main { aspect-ratio:1; border-radius:22px; overflow:hidden; background:#fff; border:1px solid var(--line); }
+  .gal .main img { width:100%; height:100%; object-fit:contain; }
+  .gal .th { display:flex; gap:10px; margin-top:12px; overflow-x:auto; }
+  .gal .th button { flex:none; width:72px; height:72px; padding:0; border-radius:12px; overflow:hidden; border:2px solid transparent; background:#fff; cursor:pointer; }
+  .gal .th button.on { border-color:var(--green); } .gal .th img { width:100%; height:100%; object-fit:cover; }
+  .info h1 { font-size:clamp(28px, 3.6vw, 42px); margin:10px 0 10px; }
+  .info .hook { font-size:19px; color:var(--muted); margin:0 0 22px; }
+  .cta { background:#fff; border:1px solid var(--line); border-radius:var(--r); padding:18px; display:grid; gap:10px; margin-bottom:24px; }
+  .cta .btn { width:100%; font-size:17px; padding:16px; }
+  .cta small { color:var(--muted); font-size:13px; line-height:1.45; }
+  .why h2, .avis h2, .who h2 { font-size:23px; margin:26px 0 12px; }
+  .why ul { list-style:none; padding:0; margin:0; display:grid; gap:10px; }
+  .why li { display:flex; gap:12px; align-items:flex-start; background:#fff; border:1px solid var(--line); border-radius:14px; padding:12px 14px; }
+  .why li::before { content:"✓"; flex:none; display:grid; place-items:center; width:26px; height:26px; border-radius:50%; background:var(--green2); color:var(--green); font-weight:800; font-size:14px; }
+  .avis blockquote { margin:0; background:var(--green); color:#fff; border-radius:var(--r); padding:22px 24px; font-size:17px; position:relative; white-space:pre-line; }
+  .avis blockquote::before { content:"“"; position:absolute; top:-18px; left:18px; font-family:Fraunces, serif; font-size:80px; color:var(--sun); line-height:1; }
+  .who p { background:var(--coral2); border-radius:14px; padding:14px 16px; margin:0; }
+  .mbar { position:fixed; left:0; right:0; bottom:0; z-index:45; background:#fff; border-top:1px solid var(--line); padding:10px 14px calc(10px + env(safe-area-inset-bottom)); display:flex; gap:10px; align-items:center; transform:translateY(110%); transition:transform .3s; box-shadow:0 -8px 24px rgba(0,0,0,.08); }
+  .mbar.show { transform:none; } .mbar .n { flex:1; min-width:0; font-weight:600; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .mbar .btn { padding:12px 18px; }
+  @media (min-width:861px) { .mbar { display:none; } }
+  /* pages texte */
+  .prose { max-width:760px; background:#fff; border:1px solid var(--line); border-radius:var(--r); padding:28px; margin:24px 0 50px; }
+  .prose h1 { font-size:34px; margin-bottom:14px; } .prose h2 { font-size:22px; margin:24px 0 8px; }
+  footer { border-top:1px solid var(--line); background:#f4eee3; padding:34px 0 40px; font-size:14px; color:var(--muted); }
+  footer .disc { background:#fff; border:1px solid var(--line); border-radius:14px; padding:14px 16px; color:var(--ink); margin-bottom:16px; }
+  footer nav { display:flex; gap:18px; flex-wrap:wrap; } footer a { color:var(--green); }
+  body.has-bar footer { padding-bottom:110px; }
+  .totop { position:fixed; right:18px; bottom:18px; width:46px; height:46px; border-radius:50%; border:0; background:var(--ink); color:#fff; font-size:20px; cursor:pointer; opacity:0; pointer-events:none; transition:opacity .3s; z-index:30; }
+  .totop.show { opacity:.85; pointer-events:auto; } body.has-bar .totop { bottom:90px; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="bar">
+      <a class="logo" href="#/"><img src="logo.svg" alt="" width="36" height="36">Le Bon <em>Gadget</em></a>
+      <div class="sbox"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+        <input id="q" type="search" placeholder="Rechercher un gadget…" autocomplete="off" aria-label="Rechercher"></div>
+    </div>
+    <nav class="cats" id="cats"></nav>
+  </div>
+</header>
+<main class="wrap" id="view"></main>
+<footer>
+  <div class="wrap">
+    <div class="disc"><b>Liens partenaires.</b> En tant que Partenaire Amazon, Le Bon Gadget réalise un bénéfice sur les achats remplissant les conditions requises. Cela ne change rien au prix que vous payez.</div>
+    <nav><a href="#/">Accueil</a><a href="#/a-propos">Qui sommes-nous ?</a><a href="#/a-propos">Liens partenaires et données</a></nav>
+    <p>© <span id="yr"></span> Le Bon Gadget. Les prix, la disponibilité, la livraison et les retours sont gérés par le vendeur sur Amazon.fr.</p>
+  </div>
+</footer>
+<button class="totop" id="totop" aria-label="Retour en haut">↑</button>
+<script src="../config.js?v=20261225"></script>
+<script>
+const API = window.AEROSOIN_API || "";
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const norm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+const store = { get: k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+$("#yr").textContent = new Date().getFullYear();
+
+let PRODUCTS = store.get("bg_products") || [], LOADED = false;
+const byId = id => PRODUCTS.find(p => p.id === id);
+const cats = () => [...new Set(PRODUCTS.map(p => p.category).filter(Boolean))];
+const ICON = c => /cuisin/i.test(c) ? "🍳" : /voiture|auto/i.test(c) ? "🚗" : /tech|t[ée]l[ée]phone|informat/i.test(c) ? "📱" : /maison|rangement|d[ée]co/i.test(c) ? "🏠" : /beaut|soin|bien/i.test(c) ? "✨" : /sport|fitness/i.test(c) ? "🏃" : /b[ée]b[ée]|enfant/i.test(c) ? "🧸" : /voyage/i.test(c) ? "🧳" : /jardin|ext[ée]rieur/i.test(c) ? "🌿" : /bureau/i.test(c) ? "💼" : "🎁";
+
+// ---------- mesure d'audience anonyme (visites et clics vers Amazon) ----------
+const VID = store.get("bg_vid") || (() => { const v = "v" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); store.set("bg_vid", v); return v; })();
+const SOURCE = (() => {
+  const u = new URLSearchParams(location.search), ua = navigator.userAgent; let r = ""; try { r = new URL(document.referrer).hostname; } catch {}
+  const s = u.get("utm_source") || (/tiktok|musical_ly|bytedance/i.test(ua) ? "TikTok" : /FBAN|FBAV|Instagram/i.test(ua) ? (/Instagram/i.test(ua) ? "Instagram" : "Facebook") : /tiktok/.test(r) ? "TikTok" : /facebook|fb\./.test(r) ? "Facebook" : /instagram/.test(r) ? "Instagram" : /google/.test(r) ? "Google" : /youtube/.test(r) ? "YouTube" : r && !r.includes("github.io") ? r : "");
+  const keep = sessionStorage.getItem("bg_src"); if (s && !keep) sessionStorage.setItem("bg_src", s); return keep || s || "Direct";
+})();
+const DEVICE = /Mobi|Android|iPhone/i.test(navigator.userAgent) ? "Mobile" : "Ordinateur";
+const ADMIN = !!(store.get("aero_code") || localStorage.getItem("aero_code"));
+function beacon(body) { if (!API || ADMIN) return; const b = JSON.stringify(body); try { if (navigator.sendBeacon) navigator.sendBeacon(API, new Blob([b], { type: "text/plain" })); else fetch(API, { method: "POST", body: b, keepalive: true }).catch(() => {}); } catch {} }
+let lastTrack = "";
+function track(page, productId) { const k = page + productId; if (k === lastTrack) return; lastTrack = k; beacon({ action: "affVisit", page, productId: productId || "", visitor: VID, source: SOURCE, device: DEVICE }); }
+function clickAmazon(id) { beacon({ action: "affClick", productId: id, visitor: VID, source: SOURCE, device: DEVICE }); }
+
+// ---------- recherche (début de mot, pluriel, petites fautes) ----------
+const STOP = new Set("de du des la le les un une et a au aux en pour avec l d sur par".split(" "));
+const toks = s => norm(s).replace(/[^a-z0-9]+/g, " ").split(" ").filter(w => w && !STOP.has(w));
+const stem = w => w.length > 3 ? w.replace(/[sx]$/, "") : w;
+function lev(a, b) { if (Math.abs(a.length - b.length) > 2) return 9; let p = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { const c = [i]; for (let j = 1; j <= b.length; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; } return p[b.length]; }
+function hit(q, ws) { let best = 0; for (const w of ws) { let s = 0; if (stem(w) === stem(q)) s = 3; else if (w.startsWith(q)) s = 2.5; else if (q.length >= 3 && w.includes(q)) s = 1.4; else if (q.length >= 4 && lev(q, w.slice(0, q.length)) <= 1) s = 1.2; if (s > best) best = s; } return best; }
+function search(q) {
+  const qs = toks(q); if (!qs.length) return PRODUCTS;
+  return PRODUCTS.map(p => { const n = toks(p.name), c = toks(p.category + " " + p.tag), b = toks([p.hook, ...(p.points || []), p.forWho].join(" ")); let t = 0, h = 0;
+    for (const x of qs) { const s = Math.max(hit(x, n) * 3, hit(x, c) * 2, hit(x, b)); if (s) h++; t += s; } return [p, h ? t + (h === qs.length ? 6 : 0) : 0]; })
+    .filter(x => x[1] >= 2).sort((a, b) => b[1] - a[1]).map(x => x[0]);
+}
+
+// ---------- éléments ----------
+const img = (p, i = 0) => p.images && p.images[i] ? `<img src="${esc(p.images[i])}" alt="${esc(p.name)}" loading="lazy">` : `<div class="mosaic-ph" style="display:grid;place-items:center;height:100%;font-size:54px">${ICON(p.category)}</div>`;
+const card = (p, i = 0) => `<a class="card" style="animation-delay:${Math.min(i, 12) * 60}ms" href="#/p/${encodeURIComponent(p.id)}"><div class="im">${img(p)}${p.tag ? `<span class="tag">${esc(p.tag)}</span>` : ""}</div>
+  <div class="tx">${p.category ? `<span class="ct">${ICON(p.category)} ${esc(p.category)}</span>` : ""}<h3>${esc(p.name)}</h3><p>${esc(p.hook || (p.points || [])[0] || "")}</p><span class="go">Voir pourquoi on l'aime →</span></div></a>`;
+const grid = ps => ps.length ? `<div class="grid">${ps.map(card).join("")}</div>` : `<div class="empty">Aucune trouvaille ici pour le moment.</div>`;
+const skeleton = () => `<div class="grid">${"<div class='skel'></div>".repeat(8)}</div>`;
+
+function navCats(active) {
+  const cs = cats();
+  $("#cats").innerHTML = `<a class="chip${!active ? " on" : ""}" href="#/">Tout</a>` + cs.map(c => `<a class="chip${c === active ? " on" : ""}" href="#/c/${encodeURIComponent(c)}">${ICON(c)} ${esc(c)}</a>`).join("");
+  $("#cats").style.display = cs.length ? "" : "none";
+}
+
+function home() {
+  const pics = PRODUCTS.filter(p => p.images && p.images[0]).slice(0, 4);
+  const mosaic = [0, 1, 2, 3].map(i => pics[i] ? `<a href="#/p/${encodeURIComponent(pics[i].id)}"><img src="${esc(pics[i].images[0])}" alt="${esc(pics[i].name)}"></a>` : `<a href="#/"><div class="ph">${["🔦", "🍳", "🚗", "🎧"][i]}</div></a>`).join("");
+  return `<section class="hero"><div><span class="kick">✨ Les trouvailles utiles du quotidien</span>
+      <h1>Des gadgets <span>malins</span>, choisis pour vous.</h1>
+      <p>On repère les objets vraiment utiles pour la maison, la cuisine, la voiture et la tech. On vous dit pourquoi on les aime, et vous commandez en toute confiance sur Amazon.</p>
+      <a class="btn g" href="#trouvailles">Voir les trouvailles ↓</a></div>
+    <div class="mosaic">${mosaic}</div></section>
+  <section class="sec" id="trouvailles"><div class="head"><div><h2>Nos trouvailles</h2><p>${PRODUCTS.length ? PRODUCTS.length + " gadget" + (PRODUCTS.length > 1 ? "s" : "") + " sélectionné" + (PRODUCTS.length > 1 ? "s" : "") : "Nos premières trouvailles arrivent très bientôt."}</p></div></div>
+    ${!LOADED && !PRODUCTS.length ? skeleton() : grid(PRODUCTS)}</section>
+  <section class="steps">
+    <div class="step"><b>1</b><h3>On sélectionne</h3><p>Des gadgets vraiment utiles au quotidien, pas des gadgets inutiles.</p></div>
+    <div class="step"><b>2</b><h3>On vous explique</h3><p>Ce qu'il fait, pour qui il est fait et ce qu'on en pense.</p></div>
+    <div class="step"><b>3</b><h3>Vous commandez sur Amazon</h3><p>Prix, livraison et retours sont gérés directement par Amazon.</p></div>
+  </section>`;
+}
+
+function productPage(p) {
+  const rel = PRODUCTS.filter(x => x.id !== p.id && (x.category === p.category)).concat(PRODUCTS.filter(x => x.id !== p.id && x.category !== p.category)).slice(0, 4);
+  const ims = p.images || [];
+  return `<div class="crumbs"><a href="#/">Accueil</a>${p.category ? ` › <a href="#/c/${encodeURIComponent(p.category)}">${esc(p.category)}</a>` : ""} › ${esc(p.name)}</div>
+  <section class="pp">
+    <div class="gal"><div class="main" id="gmain">${img(p)}</div>
+      ${ims.length > 1 ? `<div class="th">${ims.map((u, i) => `<button class="${i ? "" : "on"}" data-i="${i}" aria-label="Photo ${i + 1}"><img src="${esc(u)}" alt=""></button>`).join("")}</div>` : ""}</div>
+    <div class="info">
+      ${p.tag ? `<span class="tag" style="position:static;display:inline-block">${esc(p.tag)}</span>` : ""}
+      <h1>${esc(p.name)}</h1>
+      ${p.hook ? `<p class="hook">${esc(p.hook)}</p>` : ""}
+      <div class="cta" id="cta">
+        <a class="btn c" id="buy" href="${esc(p.link)}" target="_blank" rel="nofollow sponsored noopener">Voir le prix sur Amazon ↗</a>
+        <small>Le prix, la livraison et les avis clients sont sur Amazon.fr. Lien partenaire : nous touchons une petite commission si vous achetez, sans aucun surcoût pour vous.</small>
+      </div>
+      ${(p.points || []).length ? `<div class="why"><h2>Pourquoi on l'aime</h2><ul>${p.points.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
+      ${p.review ? `<div class="avis"><h2>Notre avis</h2><blockquote>${esc(p.review)}</blockquote></div>` : ""}
+      ${p.forWho ? `<div class="who"><h2>Pour qui ?</h2><p>${esc(p.forWho)}</p></div>` : ""}
+      <div class="cta" style="margin-top:24px"><a class="btn c" href="${esc(p.link)}" target="_blank" rel="nofollow sponsored noopener" data-buy>Voir le prix sur Amazon ↗</a></div>
+    </div>
+  </section>
+  ${rel.length ? `<section class="sec"><div class="head"><h2>Vous aimerez aussi</h2></div>${grid(rel)}</section>` : ""}`;
+}
+
+function about() {
+  return `<article class="prose"><h1>Qui sommes-nous ?</h1>
+  <p><b>Le Bon Gadget</b> est un site de recommandations. Nous sélectionnons des gadgets utiles et malins, et nous expliquons à quoi ils servent et pour qui ils sont faits.</p>
+  <h2>Liens partenaires Amazon</h2>
+  <p>En tant que Partenaire Amazon, Le Bon Gadget réalise un bénéfice sur les achats remplissant les conditions requises. Quand vous cliquez sur « Voir le prix sur Amazon » puis achetez, nous pouvons toucher une commission. <b>Le prix que vous payez reste exactement le même.</b></p>
+  <p>Nous ne vendons rien nous-mêmes : la commande, le paiement, la livraison, le service client et les retours sont assurés par Amazon et ses vendeurs. Les prix et la disponibilité peuvent changer à tout moment ; seules les informations affichées sur Amazon.fr font foi.</p>
+  <h2>Vos données</h2>
+  <p>Nous comptons les visites et les clics vers Amazon de façon anonyme, pour savoir quelles trouvailles vous intéressent. Nous ne collectons ni votre nom, ni votre e-mail, ni votre adresse, et nous ne revendons aucune donnée.</p>
+  <h2>Contact</h2>
+  <p>Une question ou une suggestion de gadget ? Écrivez-nous sur WhatsApp : <a href="https://wa.me/2290152723778" target="_blank" rel="noopener">+229 01 52 72 37 78</a>.</p></article>`;
+}
+
+// ---------- routeur ----------
+function render() {
+  const h = location.hash || "#/", v = $("#view");
+  document.body.classList.remove("has-bar"); document.querySelectorAll(".mbar").forEach(x => x.remove());
+  let title = "Le Bon Gadget – Les trouvailles malines du quotidien", active = "";
+  if (h.startsWith("#/p/")) {
+    const p = byId(decodeURIComponent(h.slice(4)));
+    if (!p) { v.innerHTML = LOADED ? `<div class="prose"><h1>Gadget introuvable</h1><p>Ce produit n'est plus disponible. <a href="#/">Voir toutes nos trouvailles</a></p></div>` : `<div style="padding:30px 0">${skeleton()}</div>`; }
+    else {
+      v.innerHTML = productPage(p); title = p.name + " – Le Bon Gadget"; active = p.category; track("produit", p.id);
+      v.querySelectorAll(".th button").forEach(b => b.onclick = () => { v.querySelectorAll(".th button").forEach(x => x.classList.remove("on")); b.classList.add("on"); $("#gmain").innerHTML = img(p, +b.dataset.i); });
+      v.querySelectorAll("#buy, [data-buy]").forEach(a => a.addEventListener("click", () => clickAmazon(p.id)));
+      // barre « Voir sur Amazon » en bas sur téléphone
+      const bar = document.createElement("div"); bar.className = "mbar";
+      bar.innerHTML = `<span class="n">${esc(p.name)}</span><a class="btn c" href="${esc(p.link)}" target="_blank" rel="nofollow sponsored noopener">Voir sur Amazon ↗</a>`;
+      bar.querySelector("a").addEventListener("click", () => clickAmazon(p.id));
+      document.body.append(bar); document.body.classList.add("has-bar");
+      const io = new IntersectionObserver(([e]) => bar.classList.toggle("show", !e.isIntersecting)); io.observe($("#cta"));
+    }
+  } else if (h.startsWith("#/c/")) {
+    const c = decodeURIComponent(h.slice(4)), ps = PRODUCTS.filter(p => p.category === c); active = c;
+    v.innerHTML = `<div class="crumbs"><a href="#/">Accueil</a> › ${esc(c)}</div><section class="sec"><div class="head"><div><h2>${ICON(c)} ${esc(c)}</h2><p>${ps.length} trouvaille${ps.length > 1 ? "s" : ""}</p></div></div>${!LOADED && !ps.length ? skeleton() : grid(ps)}</section>`;
+    title = c + " – Le Bon Gadget"; track("categorie");
+  } else if (h.startsWith("#/recherche")) {
+    const q = new URLSearchParams(h.split("?")[1] || "").get("q") || "", ps = search(q); $("#q").value = q;
+    v.innerHTML = `<section class="sec" style="margin-top:28px"><div class="head"><div><h2>Résultats pour « ${esc(q)} »</h2><p>${ps.length} trouvaille${ps.length > 1 ? "s" : ""}</p></div></div>${ps.length ? grid(ps) : `<div class="empty">Rien trouvé pour « ${esc(q)} ». Essayez un autre mot, ou parcourez nos trouvailles ci-dessous.</div><div style="margin-top:24px">${grid(PRODUCTS.slice(0, 8))}</div>`}</section>`;
+    title = "Recherche – Le Bon Gadget"; track("recherche");
+  } else if (h.startsWith("#/a-propos")) { v.innerHTML = about(); title = "Qui sommes-nous ? – Le Bon Gadget"; }
+  else if (h.startsWith("#trouvailles")) { return; }
+  else { v.innerHTML = home(); track("accueil"); }
+  if (!h.startsWith("#/recherche")) $("#q").value = "";
+  navCats(active); document.title = title;
+}
+addEventListener("hashchange", () => { render(); if (!location.hash.startsWith("#trouvailles")) scrollTo({ top: 0 }); });
+
+// ---------- suggestions de recherche ----------
+let box = null, sel = -1;
+const hideBox = () => { if (box) { box.remove(); box = null; } sel = -1; };
+function mark(name, qs) { return name.split(/(\s+)/).map(w => { const n = norm(w), q = qs.filter(q => n.startsWith(q)).sort((a, b) => b.length - a.length)[0]; return q ? "<b>" + esc(w.slice(0, q.length)) + "</b>" + esc(w.slice(q.length)) : esc(w); }).join(""); }
+$("#q").addEventListener("input", () => {
+  const q = $("#q").value.trim(); if (!q) return hideBox();
+  const ps = search(q).slice(0, 6), qs = toks(q);
+  if (!box) { box = document.createElement("div"); box.className = "sugg"; $(".sbox").append(box); }
+  box.innerHTML = ps.map(p => `<a href="#/p/${encodeURIComponent(p.id)}">${p.images && p.images[0] ? `<img src="${esc(p.images[0])}" alt="">` : `<span style="width:42px;text-align:center;font-size:24px">${ICON(p.category)}</span>`}<span>${mark(p.name, qs)}</span></a>`).join("") +
+    (ps.length ? `<a class="all" href="#/recherche?q=${encodeURIComponent(q)}">Voir tous les résultats</a>` : `<div class="none">Aucun gadget pour « ${esc(q)} »</div>`);
+  box.querySelectorAll("a").forEach(a => { a.addEventListener("mousedown", e => e.preventDefault()); a.addEventListener("click", () => { hideBox(); $("#q").blur(); }); });
+});
+$("#q").addEventListener("keydown", e => {
+  if (e.key === "Enter") { e.preventDefault(); const it = box && box.querySelectorAll("a")[sel]; hideBox(); $("#q").blur(); if (it) location.hash = it.getAttribute("href"); else location.hash = "#/recherche?q=" + encodeURIComponent($("#q").value.trim()); return; }
+  if (!box) return; const items = [...box.querySelectorAll("a")];
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); sel = e.key === "ArrowDown" ? (sel + 1 >= items.length ? -1 : sel + 1) : (sel - 1 < -1 ? items.length - 1 : sel - 1); items.forEach((a, i) => a.classList.toggle("on", i === sel)); }
+  if (e.key === "Escape") hideBox();
+});
+$("#q").addEventListener("blur", () => setTimeout(hideBox, 150));
+addEventListener("scroll", () => $("#totop").classList.toggle("show", scrollY > 700), { passive: true });
+$("#totop").onclick = () => scrollTo({ top: 0, behavior: "smooth" });
+
+// ---------- chargement ----------
+render();
+if (API) fetch(API + "?action=aff").then(r => r.json()).then(d => { if (d.ok && Array.isArray(d.products)) { PRODUCTS = d.products; store.set("bg_products", PRODUCTS); } })
+  .catch(() => {}).finally(() => { LOADED = true; const y = scrollY; render(); scrollTo({ top: y }); });
+else { LOADED = true; render(); }
+</script>
+</body>
+</html>

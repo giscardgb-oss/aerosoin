@@ -29,7 +29,7 @@
 </style>
 </head>
 <body>
-<header><div class="in"><b>AERO<span>SOIN</span></b><p>Mise à jour du programme Google (version 4) – environ 3 minutes, à faire sur un ordinateur.</p></div></header>
+<header><div class="in"><b>AERO<span>SOIN</span></b><p>Mise à jour du programme Google (version 5) – environ 3 minutes, à faire sur un ordinateur.</p></div></header>
 <main>
   <div class="status wait" id="st">⏳ Vérification de la version installée…</div>
 
@@ -76,7 +76,7 @@ async function check() {
   const st = document.getElementById("st"); st.className = "status wait"; st.textContent = "⏳ Vérification de la version installée…";
   try {
     const d = await (await fetch(API + "?action=products&t=" + Date.now())).json();
-    if (d.version >= 4) { st.className = "status ok"; st.textContent = "✅ La version 4 est installée : paniers abandonnés, visites, suppression des commandes, catégories et avis sont actifs."; }
+    if (d.version >= 5) { st.className = "status ok"; st.textContent = "✅ La version 5 est installée : Le Bon Gadget (produits Amazon et clics) est actif, en plus de tout le reste."; }
     else { st.className = "status todo"; st.textContent = "🟡 L'ancienne version tourne encore. Suis les étapes ci-dessous (si tu viens de le faire, attends 1 minute et vérifie de nouveau)."; }
   } catch (e) { st.className = "status todo"; st.textContent = "🟡 Impossible de vérifier pour le moment (connexion). Réessaie dans un instant."; }
 }
