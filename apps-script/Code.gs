@@ -458,7 +458,7 @@ function deleteReview_(id) {
 // ---------- Le Bon Gadget : produits d'affiliation Amazon ----------
 function amazonLink_(u) {
   u = String(u || "").trim();
-  return /^https:\/\/(www\.)?(amazon\.(fr|com|co\.uk|de|es|it|ca|com\.be)|amzn\.(to|eu))\//i.test(u) ? u : "";
+  return /^https:\/\/(www\.)?(amazon\.(fr|com|co\.uk|de|es|it|ca|com\.be)|amzn\.(to|eu)|([a-z0-9-]+\.)?link\.amazon|a\.co)\//i.test(u) ? u : "";
 }
 function affProducts_(admin) {
   const sh = sheet_("Affiliation"); if (!sh) return [];
@@ -472,7 +472,7 @@ function affProducts_(admin) {
 function affSave_(p) {
   if (!p || String(p.name || "").trim().length < 2) return { ok: false, error: "Nom du produit manquant" };
   const link = amazonLink_(p.link);
-  if (!link) return { ok: false, error: "Lien Amazon invalide (il doit commencer par https://amzn.to/ ou https://www.amazon.fr/)" };
+  if (!link) return { ok: false, error: "Lien Amazon invalide (il doit venir d'Amazon : https://amzn.to/, https://link.amazon/ ou https://www.amazon.fr/)" };
   const sh = sheet_("Affiliation"), all = rows_(sh);
   let id = String(p.id || "").trim();
   if (!id) { id = slug_(p.name); let n = 2; while (all.some(r => String(r["ID"]) === id)) id = slug_(p.name) + "-" + n++; }

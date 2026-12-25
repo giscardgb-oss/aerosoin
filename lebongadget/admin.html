@@ -85,7 +85,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const ls = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} }, del: k => { try { localStorage.removeItem(k); } catch {} } };
 const TAGS = ["Nouveau", "Coup de cœur", "Petit prix", "Idée cadeau", "Tendance"];
-const AMZ = /^https:\/\/(www\.)?(amazon\.(fr|com|co\.uk|de|es|it|ca|com\.be)|amzn\.(to|eu))\//i;
+const AMZ = /^https:\/\/(www\.)?(amazon\.(fr|com|co\.uk|de|es|it|ca|com\.be)|amzn\.(to|eu)|([a-z0-9-]+\.)?link\.amazon|a\.co)\//i;
 let CODE = ls.get("aero_code") || "", D = { products: [], clicks: [], visits: [] }, tab = "dash", period = 30, V5 = true;
 
 function toast(t) { document.querySelectorAll(".toast").forEach(x => x.remove()); const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 2600); }
@@ -168,7 +168,7 @@ function edit(p) {
   <div class="two">
    <div class="panel">
     <label class="f">Nom du produit<input class="i" id="name" value="${esc(x.name)}" placeholder="Ex. Lampe frontale rechargeable USB"></label>
-    <label class="f">Lien Partenaire Amazon <small>Copié depuis la barre SiteStripe d'Amazon.fr (bouton « Lien texte » → « Lien court »), du type https://amzn.to/…</small>
+    <label class="f">Lien Partenaire Amazon <small>Copié depuis la barre SiteStripe d'Amazon.fr (bouton « Lien texte » → « Lien court »), du type https://amzn.to/… ou https://link.amazon/…</small>
       <input class="i" id="link" value="${esc(x.link)}" placeholder="https://amzn.to/..."><span id="linkMsg"></span></label>
     <label class="f">Catégorie<input class="i" id="cat" list="catlist" value="${esc(x.category)}" placeholder="Ex. Cuisine"><datalist id="catlist">${cats.map(c => `<option value="${esc(c)}">`).join("")}</datalist></label>
     <label class="f">Accroche <small>Une phrase qui donne envie (affichée sous le nom)</small><input class="i" id="hook" value="${esc(x.hook)}" maxlength="200" placeholder="Ex. La lumière là où vous regardez, mains libres."></label>
@@ -199,7 +199,7 @@ function edit(p) {
     document.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { imgs.splice(+b.dataset.rm, 1); drawPhotos(); }); };
   drawPhotos();
   const checkLink = () => { const v = $("#link").value.trim(); $("#linkMsg").className = !v ? "" : AMZ.test(v) ? "ok" : "bad";
-    $("#linkMsg").innerHTML = !v ? "" : AMZ.test(v) ? `✓ Lien Amazon reconnu · <a href="${esc(v)}" target="_blank" rel="noopener">tester le lien ↗</a>` : "Ce lien ne vient pas d'Amazon (il doit commencer par https://amzn.to/ ou https://www.amazon.fr/)."; };
+    $("#linkMsg").innerHTML = !v ? "" : AMZ.test(v) ? `✓ Lien Amazon reconnu · <a href="${esc(v)}" target="_blank" rel="noopener">tester le lien ↗</a>` : "Ce lien ne vient pas d'Amazon (il doit commencer par https://amzn.to/, https://link.amazon/ ou https://www.amazon.fr/)."; };
   $("#link").oninput = checkLink; checkLink();
   document.querySelectorAll("[data-tag]").forEach(b => b.onclick = () => $("#tag").value = b.dataset.tag);
   $("#back").onclick = () => { tab = "prod"; products(); };
@@ -215,7 +215,7 @@ function edit(p) {
       points: $("#points").value.split("\n").map(s => s.trim()).filter(Boolean), review: $("#review").value.trim(), forWho: $("#forWho").value.trim(), tag: $("#tag").value.trim(),
       images: imgs, visible: $("#visible").checked, order: p.order };
     if (prod.name.length < 2) return $("#err").textContent = "Indique le nom du produit.";
-    if (!AMZ.test(prod.link)) return $("#err").textContent = "Colle ton lien Partenaire Amazon (https://amzn.to/…).";
+    if (!AMZ.test(prod.link)) return $("#err").textContent = "Colle ton lien Partenaire Amazon (https://amzn.to/… ou https://link.amazon/…).";
     if (!prod.images.length && !confirm("Aucune photo : le produit s'affichera avec une icône. Enregistrer quand même ?")) return;
     $("#err").textContent = ""; $("#save").disabled = true; $("#save").textContent = "Enregistrement…";
     try { await call("affSave", { product: prod }); toast("Produit enregistré ✓"); await load(); tab = "prod"; products(); }
