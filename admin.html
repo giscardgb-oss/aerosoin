@@ -549,7 +549,7 @@ function renderOrders() {
     <div class="toolbar"><div class="search">${icon("search")}<input id="search" placeholder="Nom, téléphone, produit, numéro…" value="${esc(search)}"></div></div>
     <div class="chips" style="margin-bottom:4px">${["Toutes", ...STATUTS].map(x => `<button data-s="${x}" class="${x === statusFilter ? "on" : ""}">${x} · ${x === "Toutes" ? all.length : counts[x]}</button>`).join("")}</div>
     ${list.map(o => `<div class="card order">
-      <div class="row1"><div><b style="font-size:15px">${esc(o.number)}</b> <span class="muted small">· ${new Date(o.date).toLocaleString("fr-FR", { dateStyle: "medium", timeStyle: "short" })}</span></div>
+      <div class="row1"><div><b style="font-size:15px">${esc(o.number)}</b> <span class="muted small">· ${new Date(o.date).toLocaleString("fr-FR", { dateStyle: "medium", timeStyle: "short" })}</span>${o.source === "relance" ? ` <span class="chip" style="background:#e8f0fe;color:#1a56db">🔁 Relance</span>` : ""}</div>
         <span class="chip c-${esc(o.status)}">${esc(o.status)}</span></div>
       ${o.lines.map(l => `<div style="display:flex;justify-content:space-between;gap:10px"><span>${esc(l.product)} <span class="muted">× ${l.quantity}</span></span><b style="white-space:nowrap">${fcfa(l.total)}</b></div>`).join("")}
       ${o.lines.length > 1 ? `<div style="display:flex;justify-content:space-between;border-top:1px dashed var(--line);padding-top:6px"><span>Total</span><b>${fcfa(o.total)}</b></div>` : ""}
@@ -629,6 +629,31 @@ const CART_WAIT = 15 * 60000;   // un panier devient « abandonné » 15 min apr
 let cartFilter = "relancer";
 const ago = d => { const m = Math.round((Date.now() - new Date(d)) / 60000); return m < 1 ? "à l'instant" : m < 60 ? `il y a ${m} min` : m < 1440 ? `il y a ${Math.round(m / 60)} h` : `il y a ${Math.round(m / 1440)} j`; };
 function toRelaunch() { return (DATA.carts || []).filter(c => c.status === "Abandonné" && Date.now() - new Date(c.updated) >= CART_WAIT); }
+// un panier relancé devient une commande « Nouvelle » (source : relance), pour suivre livraison ou annulation
+let c2oBusy = {};
+async function cartToOrder(c) {
+  if (c2oBusy[c.id] || c.status === "Commandé") return;
+  c2oBusy[c.id] = true;
+  try {
+    const now = new Date(), d = new Date(now.getTime() + 3600000).toISOString(), number = "AE-" + d.slice(2, 4) + d.slice(5, 7) + d.slice(8, 10) + "-R" + Math.floor(100 + Math.random() * 900);
+    const base = { number, date: now.toISOString(), status: "Nouvelle", name: c.name || "Client", phone: c.phone, country: c.country || "Bénin", city: c.city, district: c.district, payment: "", source: "relance", note: "Panier relancé" };
+    let lines = (c.products || []).map(it => { const p = DATA.products.find(x => x.id === it.id), q = Math.max(1, Number(it.q) || 1);
+      return p && { ...base, productId: p.id, product: p.name, quantity: q, unitPrice: p.price, total: p.price == null ? 0 : p.price * q - (q >= 2 ? 500 : 0), unitCost: p.cost }; }).filter(Boolean);
+    if (lines.length === 1 && !lines[0].total && c.total) lines[0].total = c.total;
+    if (!lines.length) {
+      const parts = String(c.items || "Panier").split(/,\s(?=[^,]+ × \d+$|[^,]+ × \d+,)/).map(x => { const m = x.match(/^(.*) × (\d+)$/); return m ? [m[1], +m[2]] : [x, 1]; });
+      lines = parts.map(([name, q], i) => { const p = DATA.products.find(x => x.name === name);
+        return { ...base, productId: p ? p.id : "", product: name, quantity: q, unitPrice: p ? p.price : null, total: parts.length === 1 ? c.total : (p && p.price != null ? p.price * q - (q >= 2 ? 500 : 0) : 0), unitCost: p ? p.cost : null }; });
+    }
+    await call("importOrders", { orders: lines });
+    await call("setCart", { id: c.id, status: "Commandé" });
+    c.status = "Commandé";
+    DATA.orders.push(...lines.map(l => ({ ...l, unitCost: l.unitCost == null ? null : l.unitCost })));
+    toast(`Ajouté aux commandes : ${number}`);
+    renderCarts(); renderOrders(); renderDash(); badges();
+  } catch (e) { toast(e.message || "Erreur"); throw e; }
+  finally { delete c2oBusy[c.id]; }
+}
 function relaunchMsg(c) {
   return `Bonjour ${firstName(c.name) || ""}, ici Aerosoin 👋\nVous avez commencé une commande sur notre site : ${c.items} (${fcfa(c.total)}).\nAvez-vous rencontré un souci ? Je peux la terminer pour vous ici, paiement à la livraison 🙂`;
 }
@@ -656,9 +681,10 @@ function renderCarts() {
       <div class="muted">${esc(c.phone)}${c.city ? " · " + esc(c.city) : ""}${c.district ? " · " + esc(c.district) : ""}${c.country && c.country !== "Bénin" ? " · " + esc(c.country) : ""}</div>
       ${c.status === "Commandé" ? "" : `<div class="actions"><a class="btn wa sm" target="_blank" data-relance="${esc(c.id)}" href="https://wa.me/${esc(String(c.phone).replace(/\D/g, ""))}?text=${encodeURIComponent(relaunchMsg(c))}">Relancer sur WhatsApp</a>
         <a class="btn ghost sm" href="tel:${esc(c.phone)}" data-relance="${esc(c.id)}">${icon("phone")}Appeler</a>
+        <button class="btn ghost sm" data-c2o="${esc(c.id)}">${icon("cart")}Mettre dans les commandes</button>
         ${c.status !== "Ignoré" ? `<button class="btn ghost sm" data-cst="${esc(c.id)}" data-v="Ignoré" style="margin-left:auto">Ignorer</button>` : `<button class="btn ghost sm" data-cst="${esc(c.id)}" data-v="Abandonné" style="margin-left:auto">Remettre à relancer</button>`}</div>`}</div>`).join("") ||
       `<div class="card empty">${cartFilter === "relancer" ? "Aucun panier à relancer pour le moment 👍" : "Rien ici pour le moment."}</div>`}
-    <p class="muted small" style="margin-top:14px">Un panier apparaît ici dès que le client a tapé un numéro complet dans le formulaire. Il passe dans « À relancer » 15 minutes après sa dernière action, et dans « Récupérés » dès que le client valide sa commande.</p>`;
+    <p class="muted small" style="margin-top:14px">Un panier apparaît ici dès que le client a tapé un numéro complet dans le formulaire. Il passe dans « À relancer » 15 minutes après sa dernière action. Dès que tu le relances (WhatsApp ou Appeler), il est ajouté dans « Commandes » avec le badge 🔁 Relance : tu y marques ensuite Confirmée, Livrée ou Annulée.</p>`;
   el.querySelectorAll("[data-cf]").forEach(b => b.onclick = () => { cartFilter = b.dataset.cf; renderCarts(); });
   const setC = async (id, status, quiet) => {
     const c = DATA.carts.find(x => x.id === id), old = c.status; c.status = status;
@@ -666,7 +692,8 @@ function renderCarts() {
     catch (e) { c.status = old; toast(e.message); }
     renderCarts(); badges(); renderDash();
   };
-  el.querySelectorAll("[data-relance]").forEach(a => a.addEventListener("click", () => { const c = DATA.carts.find(x => x.id === a.dataset.relance); if (c && c.status === "Abandonné") setTimeout(() => setC(c.id, "Relancé", false), 300); }));
+  el.querySelectorAll("[data-relance]").forEach(a => a.addEventListener("click", () => { const c = DATA.carts.find(x => x.id === a.dataset.relance); if (c && c.status !== "Commandé") setTimeout(() => cartToOrder(c).catch(() => c.status === "Abandonné" && setC(c.id, "Relancé", false)), 300); }));
+  el.querySelectorAll("[data-c2o]").forEach(b => b.onclick = () => { const c = DATA.carts.find(x => x.id === b.dataset.c2o); if (c) { b.disabled = true; cartToOrder(c).catch(() => { b.disabled = false; }); } });
   el.querySelectorAll("[data-cst]").forEach(b => b.onclick = () => setC(b.dataset.cst, b.dataset.v));
 }
 
