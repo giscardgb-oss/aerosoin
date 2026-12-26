@@ -127,9 +127,9 @@ function doGet(e) {
     const list = rows_(sheet_("Produits")).map(r => product_(r, false)).filter(p => p.active && p.id && p.name)
       .sort((a, b) => a.order - b.order)
       .map(p => { const rs = rev[p.id] || []; p.reviews = rs.slice(0, 30); p.rating = rs.length ? Math.round(rs.reduce((n, x) => n + x.rating, 0) / rs.length * 10) / 10 : 0; p.reviewCount = rs.length; return p; });
-    return json_({ ok: true, version: 5, products: list });
+    return json_({ ok: true, version: 6, products: list });
   }
-  if (action === "aff") return json_({ ok: true, version: 5, products: affProducts_(false) });
+  if (action === "aff") return json_({ ok: true, version: 6, products: affProducts_(false) });
   return json_({ ok: false, error: "Action inconnue" });
 }
 
@@ -158,7 +158,7 @@ function doPost(e) {
       case "deleteProduct": return json_(deleteProduct_(d.id));
       case "upload": return json_(upload_(d));
       case "importOrders": return json_(importOrders_(d.orders));
-      case "affData": return json_({ ok: true, version: 5, products: affProducts_(true), clicks: affLog_("Clics Amazon", K_COLS.length), visits: affLog_("Visites Bon Gadget", V_COLS.length) });
+      case "affData": return json_({ ok: true, version: 6, products: affProducts_(true), clicks: affLog_("Clics Amazon", K_COLS.length), visits: affLog_("Visites Bon Gadget", V_COLS.length) });
       case "affSave": return json_(affSave_(d.product));
       case "affDelete": return json_(affDelete_(d.id));
     }
@@ -178,7 +178,13 @@ function orderEmail_(o) {
   const navy = "#0f1b33", gold = "#f2b705", muted = "#6b7280", line = "#e5e7eb";
   const date = Utilities.formatDate(o.date, "Africa/Porto-Novo", "dd/MM/yyyy 'à' HH:mm");
   const first = o.name.split(" ")[0];
-  const waMsg = "Bonjour " + first + ", ici Aerosoin. Nous avons bien reçu votre commande " + o.number + " (" + fcfa_(o.total) + "). Quand pouvons-nous vous livrer ?";
+  const cod = !o.country || o.country === "Bénin";
+  const waMsg = "Bonjour " + first + ", ici Aerosoin 👋\nNous avons bien reçu votre commande " + o.number + " :\n" +
+    o.lines.map(l => "• " + l.name + " × " + l.q + " : " + fcfa_(l.total)).join("\n") +
+    "\nTotal : " + fcfa_(o.total) +
+    "\nLivraison : " + o.city + (o.district ? " – " + o.district : "") +
+    (cod ? "\n💵 Paiement à la livraison : vous payez seulement quand vous recevez votre colis." : "\nPaiement : " + (o.payment || "à convenir ensemble")) +
+    "\nQuand pouvons-nous vous livrer ?";
   const btn = (href, label, bg, fg) => "<a href='" + href + "' style='display:inline-block;background:" + bg + ";color:" + fg +
     ";text-decoration:none;font-weight:700;font-size:14px;padding:12px 18px;border-radius:8px;margin:4px 6px 4px 0'>" + label + "</a>";
   const row = (k, v) => "<tr><td style='padding:6px 0;color:" + muted + ";font-size:13px;width:110px;vertical-align:top'>" + k + "</td><td style='padding:6px 0;font-size:14px;color:#111827'>" + v + "</td></tr>";
@@ -209,7 +215,7 @@ function orderEmail_(o) {
     "</table></td></tr></table></td></tr>" +
     // actions
     "<tr><td style='padding:18px 24px 6px'>" +
-    btn("https://wa.me/" + o.phone.replace("+", "") + "?text=" + encodeURIComponent(waMsg), "Confirmer sur WhatsApp", "#1faa59", "#ffffff") +
+    btn("https://wa.me/" + o.phone.replace("+", "") + "?text=" + encodeURIComponent(waMsg).replace(/'/g, "%27"), "Confirmer sur WhatsApp", "#1faa59", "#ffffff") +
     btn("tel:" + o.phone, "Appeler le client", navy, "#ffffff") + btn(SITE + "admin.html", "Ouvrir l'admin", "#f3f4f6", "#111827") + "</td></tr>" +
     "<tr><td style='padding:14px 24px 22px;font-size:12px;color:" + muted + "'>Pensez à passer la commande en « Confirmée » puis « Livrée » dans l'admin pour suivre votre chiffre d'affaires.</td></tr>" +
     "</table><div style='text-align:center;font-size:11px;color:#9ca3af;margin-top:12px'>Aerosoin · Cotonou, Bénin · e-mail envoyé automatiquement par votre boutique</div></div>";

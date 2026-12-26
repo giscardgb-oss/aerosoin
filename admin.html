@@ -597,7 +597,7 @@ const isCOD = o => !o.country || o.country === "Bénin";
 function clientMsgs(o) {
   const items = o.lines.map(l => `${l.product} × ${l.quantity}`).join(", "), p = firstName(o.name);
   return [
-    ["✅ Confirmer la commande", "Reçue, on fixe la livraison", `Bonjour ${p}, ici Aerosoin 👋\nNous avons bien reçu votre commande ${o.number} : ${items}, ${fcfa(o.total)}.\nQuand et où pouvons-nous vous livrer ?`],
+    ["✅ Confirmer la commande", "Reçue, on fixe la livraison", `Bonjour ${p}, ici Aerosoin 👋\nNous avons bien reçu votre commande ${o.number} :\n${o.lines.map(l => `• ${l.product} × ${l.quantity} : ${fcfa(l.total)}`).join("\n")}\nTotal : ${fcfa(o.total)}\n${isCOD(o) ? "💵 Paiement à la livraison : vous payez seulement quand vous recevez votre colis." : `Paiement : ${o.payment || "à convenir ensemble"}`}\nQuand et où pouvons-nous vous livrer ?`],
     ["🚚 Colis en route", "Le livreur arrive", `Bonjour ${p}, votre commande ${o.number} est en route 🚚\nNotre livreur va vous appeler.${isCOD(o) ? `\nMontant à payer à la réception : ${fcfa(o.total)}.` : ""}\nMerci de garder votre téléphone à portée de main 🙏`],
     ["🙏 Merci + avis", "Après la livraison", `Merci ${p} pour votre achat chez Aerosoin ! 😊\nSi le produit vous plaît, laissez-nous un petit avis ici : ${SITE}#/p/${o.productId}\nNos nouveautés : ${SITE}`],
     ["📞 Client injoignable", "Après plusieurs appels", `Bonjour ${p}, ici Aerosoin. Nous avons essayé de vous joindre pour votre commande ${o.number} (${items}). Répondez-nous ici pour fixer la livraison 🙏`]];
