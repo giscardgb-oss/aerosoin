@@ -181,7 +181,6 @@
   .xf .xh { font-weight:800; font-size:16px; } .xf .xh span { font-weight:400; font-size:13px; color:var(--muted); }
   .xf .fld input, .xf .fld select { padding:10px 0 !important; }
   .sure { border:1.5px solid #e0a100; background:#fff8e1; border-radius:10px; padding:12px; font-size:14px; line-height:1.4; color:#3d2f00; } .sure b.t { display:block; font-size:15px; margin-bottom:4px; }
-  .sure label { display:flex; gap:10px; align-items:flex-start; margin-top:10px; padding-top:10px; border-top:1px solid #efd58a; cursor:pointer; font-weight:600; } .sure input { width:22px; height:22px; flex:none; margin:0; accent-color:#0f1b33; cursor:pointer; } .sure.miss { border-color:#c40000; background:#fff1f0; }
   .xf .xtot { font-size:13px; color:var(--muted); text-align:center; }
   .buy select { padding:8px; border-radius:8px; border:1px solid #d5d9d9; background:#f0f2f2; box-shadow:0 2px 5px rgba(15,17,17,.15); }
   .btn { border:0; border-radius:20px; padding:10px 14px; width:100%; font-size:14px; }
@@ -763,10 +762,8 @@ function orderDone(o, lines, info) {
   location.hash = "#/merci";
 }
 
-// avertissement avant de valider : le client confirme qu'il est sûr et qu'il peut payer
-const sureBox = total => `<div class="sure"><b class="t">⚠️ Soyez sûr(e) avant de commander</b>Une commande validée ne s'annule pas : nous la préparons et vous allez la recevoir. Commandez seulement si vous êtes prêt(e) à payer, et répondez à notre appel pour la livraison.
-  <label><input type="checkbox" name="sur"><span>Oui, je suis sûr(e) de ma commande et j'ai de quoi payer <span class="sum1">${fcfa(total)}</span>.</span></label></div>`;
-const isSure = (f, err) => { const b = f.querySelector(".sure"), ok = f.sur.checked; b.classList.toggle("miss", !ok); if (!ok) { err.textContent = "Cochez la case pour confirmer que vous êtes sûr(e) de votre commande."; f.sur.focus(); } f.sur.onchange = () => { b.classList.remove("miss"); err.textContent = ""; }; return ok; };
+// avertissement affiché avant le bouton de commande (il ne bloque pas la commande)
+const sureBox = total => `<div class="sure"><b class="t">⚠️ Soyez sûr(e) avant de commander</b>Une commande validée ne s'annule pas : nous la préparons et vous allez la recevoir. Commandez seulement si vous êtes prêt(e) à payer <b class="sum1">${fcfa(total)}</b>, et répondez à notre appel pour la livraison.</div>`;
 function cartPage() {
   if (!cart.length) return `<div class="cartwrap"><div class="box"><h1 style="margin-top:0">Votre panier est vide</h1><p><a style="color:var(--link)" href="#/">Continuer vos achats</a></p></div></div>`;
   const lines = cart.map(l => ({ ...l, p: byId(l.id) }));
@@ -843,7 +840,6 @@ function wireCart() {
     if (!phone) return err.textContent = "Numéro de téléphone invalide pour l'indicatif choisi.";
     if (!ville()) return err.textContent = "Indiquez votre ville.";
     if (f.quartier.value.trim().length < 2) return err.textContent = "Indiquez votre quartier ou adresse.";
-    if (!isSure(f, err)) return;
     err.textContent = ""; const go = $("#go"), label = go.textContent; go.disabled = true; go.textContent = "Envoi…";
     const lines = cart.map(l => ({ p: byId(l.id), q: l.q }));
     const country = PAYS.find(c => c[0] === f.pays.value)[1], payment = abroad() ? "Avant l'envoi (hors Bénin)" : "À la livraison";
@@ -894,7 +890,6 @@ function wireExpress(p) {
     if (!phone) { f.tel.focus(); return err.textContent = "Numéro de téléphone invalide pour l'indicatif choisi."; }
     if (!ville()) { f.autre.focus(); return err.textContent = "Indiquez votre ville."; }
     if (f.quartier.value.trim().length < 2) { f.quartier.focus(); return err.textContent = "Indiquez votre quartier ou adresse."; }
-    if (!isSure(f, err)) return;
     err.textContent = ""; const go = $("#xgo"), label = go.textContent; go.disabled = true; go.textContent = "Envoi…";
     const lines = [{ p, q: qty() }];
     const info = { name: f.nom.value.trim(), phone, country: "Bénin", city: ville(), district: f.quartier.value.trim(), payment: "À la livraison" };
