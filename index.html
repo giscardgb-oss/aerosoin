@@ -180,6 +180,8 @@
   .xf { display:grid; gap:9px; border:2px solid var(--orange); border-radius:12px; padding:12px; background:#fffdf8; }
   .xf .xh { font-weight:800; font-size:16px; } .xf .xh span { font-weight:400; font-size:13px; color:var(--muted); }
   .xf .fld input, .xf .fld select { padding:10px 0 !important; }
+  .sure { border:1.5px solid #e0a100; background:#fff8e1; border-radius:10px; padding:12px; font-size:14px; line-height:1.4; color:#3d2f00; } .sure b.t { display:block; font-size:15px; margin-bottom:4px; }
+  .sure label { display:flex; gap:10px; align-items:flex-start; margin-top:10px; padding-top:10px; border-top:1px solid #efd58a; cursor:pointer; font-weight:600; } .sure input { width:22px; height:22px; flex:none; margin:0; accent-color:#0f1b33; cursor:pointer; } .sure.miss { border-color:#c40000; background:#fff1f0; }
   .xf .xtot { font-size:13px; color:var(--muted); text-align:center; }
   .buy select { padding:8px; border-radius:8px; border:1px solid #d5d9d9; background:#f0f2f2; box-shadow:0 2px 5px rgba(15,17,17,.15); }
   .btn { border:0; border-radius:20px; padding:10px 14px; width:100%; font-size:14px; }
@@ -609,6 +611,7 @@ function productPage(p) {
           <label class="fld">Ville<div class="in"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.1-7-11a7 7 0 1 1 14 0c0 4.9-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg><select name="ville"><option>Cotonou</option><option>Abomey-Calavi</option><option>Porto-Novo</option><option>Ouidah</option><option>Bohicon</option><option>Parakou</option><option value="">Autre ville…</option></select></div></label>
           <label class="fld" data-autre hidden>Nom de la ville<div class="in"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.1-7-11a7 7 0 1 1 14 0c0 4.9-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg><input name="autre" placeholder="Votre ville au Bénin"></div></label>
           <label class="fld">Quartier ou adresse<div class="in"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><input name="quartier" placeholder="Ex. Akpakpa, près du marché"></div></label>
+          ${sureBox(p.price)}
           <div class="err" id="xerr"></div>
           <button class="btn o" id="xgo" style="font-weight:700;padding:13px">Commander · ${fcfa(p.price)}</button>
           <div class="xtot" id="xliv">🚚 Livraison gratuite · vous payez à la réception</div>
@@ -760,6 +763,10 @@ function orderDone(o, lines, info) {
   location.hash = "#/merci";
 }
 
+// avertissement avant de valider : le client confirme qu'il est sûr et qu'il peut payer
+const sureBox = total => `<div class="sure"><b class="t">⚠️ Soyez sûr(e) avant de commander</b>Une commande validée ne s'annule pas : nous la préparons et vous allez la recevoir. Commandez seulement si vous êtes prêt(e) à payer, et répondez à notre appel pour la livraison.
+  <label><input type="checkbox" name="sur"><span>Oui, je suis sûr(e) de ma commande et j'ai de quoi payer <span class="sum1">${fcfa(total)}</span>.</span></label></div>`;
+const isSure = (f, err) => { const b = f.querySelector(".sure"), ok = f.sur.checked; b.classList.toggle("miss", !ok); if (!ok) { err.textContent = "Cochez la case pour confirmer que vous êtes sûr(e) de votre commande."; f.sur.focus(); } f.sur.onchange = () => { b.classList.remove("miss"); err.textContent = ""; }; return ok; };
 function cartPage() {
   if (!cart.length) return `<div class="cartwrap"><div class="box"><h1 style="margin-top:0">Votre panier est vide</h1><p><a style="color:var(--link)" href="#/">Continuer vos achats</a></p></div></div>`;
   const lines = cart.map(l => ({ ...l, p: byId(l.id) }));
@@ -786,6 +793,7 @@ function cartPage() {
         <label class="fld" id="villeBJ">Ville<div class="in"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.1-7-11a7 7 0 1 1 14 0c0 4.9-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg><select name="ville"><option>Cotonou</option><option>Abomey-Calavi</option><option>Porto-Novo</option><option>Ouidah</option><option>Bohicon</option><option>Parakou</option><option value="">Autre ville…</option></select></div></label>
         <label class="fld" id="autreL" hidden>Nom de la ville<div class="in"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.1-7-11a7 7 0 1 1 14 0c0 4.9-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg><input name="autre" placeholder="Votre ville"></div></label>
         <label class="fld">Quartier ou adresse<div class="in"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg><input name="quartier" placeholder="Ex. Akpakpa, près du marché"></div></label>
+        ${sureBox(tot)}
         <div class="err" id="err"></div>
         <button class="btn y" id="go" style="font-weight:700;padding:13px">Valider la commande · ${fcfa(tot)}</button>
         <div class="secure">🔒 Vous payez à la réception · Aucun paiement en ligne</div>
@@ -835,6 +843,7 @@ function wireCart() {
     if (!phone) return err.textContent = "Numéro de téléphone invalide pour l'indicatif choisi.";
     if (!ville()) return err.textContent = "Indiquez votre ville.";
     if (f.quartier.value.trim().length < 2) return err.textContent = "Indiquez votre quartier ou adresse.";
+    if (!isSure(f, err)) return;
     err.textContent = ""; const go = $("#go"), label = go.textContent; go.disabled = true; go.textContent = "Envoi…";
     const lines = cart.map(l => ({ p: byId(l.id), q: l.q }));
     const country = PAYS.find(c => c[0] === f.pays.value)[1], payment = abroad() ? "Avant l'envoi (hors Bénin)" : "À la livraison";
@@ -859,6 +868,7 @@ function wireExpress(p) {
   const refresh = () => {
     const q = qty(), t = lineTotal(p, q), v = ville();
     $("#xgo").textContent = `Commander${q > 1 ? " " + q + " articles" : ""} · ${fcfa(t)}`;
+    f.querySelector(".sum1").textContent = fcfa(t);
     f.querySelector("[data-autre]").hidden = !!f.ville.value;
     $("#xliv").textContent = (q >= 2 ? `🎁 Remise de 500 FCFA incluse · ` : "") + (!v || FREE_CITIES.includes(v) ? "🚚 Livraison gratuite · vous payez à la réception" : "🚚 Envoi par agence, frais confirmés sur WhatsApp · paiement à la réception");
   };
@@ -884,6 +894,7 @@ function wireExpress(p) {
     if (!phone) { f.tel.focus(); return err.textContent = "Numéro de téléphone invalide pour l'indicatif choisi."; }
     if (!ville()) { f.autre.focus(); return err.textContent = "Indiquez votre ville."; }
     if (f.quartier.value.trim().length < 2) { f.quartier.focus(); return err.textContent = "Indiquez votre quartier ou adresse."; }
+    if (!isSure(f, err)) return;
     err.textContent = ""; const go = $("#xgo"), label = go.textContent; go.disabled = true; go.textContent = "Envoi…";
     const lines = [{ p, q: qty() }];
     const info = { name: f.nom.value.trim(), phone, country: "Bénin", city: ville(), district: f.quartier.value.trim(), payment: "À la livraison" };
@@ -909,7 +920,7 @@ function thanks() {
       ${(l.lines || []).map(x => `<div style="display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)"><span>${esc(x.name)} × ${x.q}</span><b>${fcfa(x.t)}</b></div>`).join("")}
       <div style="display:flex;justify-content:space-between;padding:8px 0;font-size:18px"><span>Total</span><b>${fcfa(l.total)}</b></div>
     </div>
-    <p>${l.abroad ? "Nous vous contactons pour confirmer les frais d'envoi et le paiement." : `Nous vous appelons au <b>${esc(l.phone || "")}</b> pour organiser la livraison. Vous paierez <b>${fcfa(l.total)}</b> à la réception.`}</p>
+    <p>${l.abroad ? "Nous vous contactons pour confirmer les frais d'envoi et le paiement." : `Nous vous appelons au <b>${esc(l.phone || "")}</b> pour organiser la livraison. Vous paierez <b>${fcfa(l.total)}</b> à la réception.<br><b>Gardez votre téléphone allumé et répondez à notre appel.</b>`}</p>
     <p class="small">Une question ou une précision sur votre commande ? Écrivez-nous :</p>
     <a class="btn wa" style="max-width:360px;margin:auto" href="${esc(l.link)}" target="_blank">Écrire sur WhatsApp</a>
     <p><a style="color:var(--link)" href="#/">Continuer vos achats</a></p></div></div>`;
