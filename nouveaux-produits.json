@@ -1,3 +1,25 @@
 {
-  "produits": []
+  "produits": [
+    {
+      "id": "gourde-a-boules-de-glace-fait-des-glacons-ronds",
+      "rev": 1,
+      "name": "Gourde à boules de glace – fait des glaçons ronds",
+      "price": 6500,
+      "tag": "Nouveau",
+      "category": "Cuisine",
+      "order": 17,
+      "points": [
+        "Remplissez d'eau, congelez, et servez des boules de glace",
+        "Pressez les côtés : les glaçons ronds tombent dans le verre",
+        "Versez aussi votre boisson dedans et emportez-la",
+        "Bouchon attaché et poignées pour la porter"
+      ],
+      "note": "Couleur selon le stock : nous la confirmons avec vous sur WhatsApp.",
+      "images": [
+        "https://giscardgb-oss.github.io/aerosoin/produits/gourde-boules-glace-1.jpg",
+        "https://giscardgb-oss.github.io/aerosoin/produits/gourde-boules-glace-2.jpg",
+        "https://giscardgb-oss.github.io/aerosoin/produits/gourde-boules-glace-3.jpg"
+      ]
+    }
+  ]
 }
