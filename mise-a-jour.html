@@ -84,7 +84,10 @@ async function check() {
   const st = document.getElementById("st"); st.className = "status wait"; st.textContent = "⏳ Vérification de la version installée…";
   try {
     const d = await (await fetch(API + "?action=products&t=" + Date.now())).json();
-    if (d.version >= 7) { st.className = "status ok"; st.textContent = "✅ La version 7 est installée : les nouveaux produits s'ajoutent maintenant tout seuls, sans code admin."; }
+    let attente = [];
+    try { const f = await (await fetch("nouveaux-produits.json?t=" + Date.now())).json(); const la = new Set(d.products.map(p => p.id)); attente = (f.produits || []).filter(p => !la.has(p.id)).map(p => p.name); } catch (e) {}
+    if (d.version >= 7 && attente.length) { st.className = "status todo"; st.textContent = "🟠 La version 7 est installée, mais ce produit n'est pas encore arrivé : " + attente.join(", ") + ". Refais l'étape 4 (Exécuter puis Autoriser), attends 1 minute, puis vérifie de nouveau."; }
+    else if (d.version >= 7) { st.className = "status ok"; st.textContent = "✅ La version 7 est installée : les nouveaux produits s'ajoutent maintenant tout seuls, sans code admin."; }
     else { st.className = "status todo"; st.textContent = "🟡 L'ancienne version tourne encore. Suis les étapes ci-dessous (si tu viens de le faire, attends 1 minute et vérifie de nouveau)."; }
   } catch (e) { st.className = "status todo"; st.textContent = "🟡 Impossible de vérifier pour le moment (connexion). Réessaie dans un instant."; }
 }
