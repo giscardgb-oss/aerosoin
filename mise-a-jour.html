@@ -29,7 +29,7 @@
 </style>
 </head>
 <body>
-<header><div class="in"><b>AERO<span>SOIN</span></b><p>Mise à jour du programme Google (version 6) – environ 3 minutes, à faire sur un ordinateur.</p></div></header>
+<header><div class="in"><b>AERO<span>SOIN</span></b><p>Mise à jour du programme Google (version 7) – environ 4 minutes, à faire sur un ordinateur.</p></div></header>
 <main>
   <div class="status wait" id="st">⏳ Vérification de la version installée…</div>
 
@@ -54,6 +54,14 @@
   </div></div>
 
   <div class="step"><div class="n">4</div><div>
+    <h2>Autoriser l'ajout automatique</h2>
+    <p>En haut de l'éditeur, à côté de <span class="m">Exécuter</span> et <span class="m">Débogage</span>, ouvre la liste des fonctions et choisis <span class="m">activerAjoutAutomatique</span>. Clique ensuite sur <span class="m">Exécuter</span>.</p>
+    <p>Google demande une autorisation : <span class="m">Examiner les autorisations</span> → ton compte → <span class="m">Paramètres avancés</span> → <span class="m">Accéder à … (non sécurisé)</span> → <span class="m">Autoriser</span>. C'est ton propre programme.</p>
+    <p>En bas, tu dois voir « Ajout automatique activé ».</p>
+    <div class="warn">⚠️ Fais cette étape avant la suivante. Si un message d'erreur rouge apparaît, arrête-toi là : la boutique continue de marcher avec l'ancienne version.</div>
+  </div></div>
+
+  <div class="step"><div class="n">5</div><div>
     <h2>Publier la nouvelle version (sans changer le lien)</h2>
     <p>En haut à droite, clique sur <span class="m">Déployer</span> puis <span class="m">Gérer les déploiements</span>.</p>
     <p>Clique sur le petit crayon ✏️ <span class="m">Modifier</span>, puis dans <b>Version</b> choisis <span class="m">Nouvelle version</span>, et clique sur <span class="m">Déployer</span>.</p>
@@ -62,7 +70,7 @@
     <div class="tip">Si Google demande une autorisation : <span class="m">Autoriser l'accès</span> → choisis ton compte → <span class="m">Paramètres avancés</span> → <span class="m">Accéder à … (non sécurisé)</span> → <span class="m">Autoriser</span>. C'est ton propre programme, c'est normal.</div>
   </div></div>
 
-  <div class="step"><div class="n">5</div><div>
+  <div class="step"><div class="n">6</div><div>
     <h2>Vérifier</h2>
     <p>Reviens sur cette page et appuie sur le bouton : elle vérifie toute seule si la nouvelle version est bien en ligne.</p>
     <button class="btn ghost" id="check">🔄 Vérifier maintenant</button>
@@ -76,7 +84,7 @@ async function check() {
   const st = document.getElementById("st"); st.className = "status wait"; st.textContent = "⏳ Vérification de la version installée…";
   try {
     const d = await (await fetch(API + "?action=products&t=" + Date.now())).json();
-    if (d.version >= 6) { st.className = "status ok"; st.textContent = "✅ La version 6 est installée : le message WhatsApp de l'e-mail de commande détaille les articles, le total et le paiement à la livraison."; }
+    if (d.version >= 7) { st.className = "status ok"; st.textContent = "✅ La version 7 est installée : les nouveaux produits s'ajoutent maintenant tout seuls, sans code admin."; }
     else { st.className = "status todo"; st.textContent = "🟡 L'ancienne version tourne encore. Suis les étapes ci-dessous (si tu viens de le faire, attends 1 minute et vérifie de nouveau)."; }
   } catch (e) { st.className = "status todo"; st.textContent = "🟡 Impossible de vérifier pour le moment (connexion). Réessaie dans un instant."; }
 }

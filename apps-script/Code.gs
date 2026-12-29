@@ -25,6 +25,7 @@ function onOpen() {
   SpreadsheetApp.getUi().createMenu("Aerosoin")
     .addItem("Installer / réinstaller", "installer")
     .addItem("Changer le code admin", "changerCode")
+    .addItem("Activer l'ajout automatique", "activerAjoutAutomatique")
     .addToUi();
 }
 
@@ -118,18 +119,66 @@ function fcfa_(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g
 function esc_(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]); }
 function slug_(s) { return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "produit"; }
 
+// ---------- ajout automatique des produits publiés sur GitHub ----------
+// Le fichier nouveaux-produits.json du site contient { produits: [{ id, rev, name, price, ... }] }.
+// Chaque « rev » n'est lue qu'une fois : une modification ou une suppression faite dans l'admin n'est donc jamais écrasée.
+const SYNC_URL = SITE + "nouveaux-produits.json";
+
+// À exécuter une fois à la main : Google demande alors l'autorisation de lire le fichier du site.
+function activerAjoutAutomatique() {
+  UrlFetchApp.fetch(SYNC_URL + "?t=" + Date.now());
+  const n = syncProducts_();
+  console.log("Ajout automatique activé. Produits ajoutés ou mis à jour : " + n);
+}
+
+function autoSync_() {
+  const cache = CacheService.getScriptCache();
+  if (cache.get("sync")) return;
+  cache.put("sync", "1", 60);
+  syncProducts_();
+}
+
+function syncProducts_() {
+  const res = UrlFetchApp.fetch(SYNC_URL + "?t=" + Date.now(), { muteHttpExceptions: true });
+  if (res.getResponseCode() !== 200) return 0;
+  const list = JSON.parse(res.getContentText()).produits;
+  if (!Array.isArray(list) || !list.length) return 0;
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(3000)) return 0;
+  let n = 0;
+  try {
+    const props = PropertiesService.getScriptProperties(), done = JSON.parse(props.getProperty("SYNC_REVS") || "{}");
+    for (const x of list.slice(0, 500)) {
+      const id = String(x && x.id || ""), rev = Number(x && x.rev);
+      if (!/^[a-z0-9-]{2,60}$/.test(id) || !(rev > 0) || done[id] >= rev) continue;
+      if (x.price !== undefined && x.price !== null && !(Number(x.price) > 0)) continue;
+      const row = rows_(sheet_("Produits")).find(r => String(r["ID"]) === id);
+      if (!row && done[id]) { done[id] = rev; continue; }   // supprimé dans l'admin : on ne le remet pas
+      const base = row ? product_(row, true) : { active: true, cost: null, price: null };
+      const p = Object.assign({}, base);
+      ["name", "price", "tag", "points", "note", "images", "order", "category"].forEach(k => { if (x[k] !== undefined) p[k] = x[k]; });
+      p.id = id;
+      if (!saveProduct_(p).ok) continue;
+      done[id] = rev; n++;
+    }
+    props.setProperty("SYNC_REVS", JSON.stringify(done));
+  } finally { lock.releaseLock(); }
+  return n;
+}
+
 // ---------- points d'entrée ----------
 function doGet(e) {
   upgrade_();
   const action = (e && e.parameter && e.parameter.action) || "products";
   if (action === "products") {
+    try { autoSync_(); } catch (err) { console.error("ajout automatique", err); }   // jamais bloquant pour la boutique
     const rev = publicReviews_();
     const list = rows_(sheet_("Produits")).map(r => product_(r, false)).filter(p => p.active && p.id && p.name)
       .sort((a, b) => a.order - b.order)
       .map(p => { const rs = rev[p.id] || []; p.reviews = rs.slice(0, 30); p.rating = rs.length ? Math.round(rs.reduce((n, x) => n + x.rating, 0) / rs.length * 10) / 10 : 0; p.reviewCount = rs.length; return p; });
-    return json_({ ok: true, version: 6, products: list });
+    return json_({ ok: true, version: 7, products: list });
   }
-  if (action === "aff") return json_({ ok: true, version: 6, products: affProducts_(false) });
+  if (action === "aff") return json_({ ok: true, version: 7, products: affProducts_(false) });
   return json_({ ok: false, error: "Action inconnue" });
 }
 
@@ -158,7 +207,7 @@ function doPost(e) {
       case "deleteProduct": return json_(deleteProduct_(d.id));
       case "upload": return json_(upload_(d));
       case "importOrders": return json_(importOrders_(d.orders));
-      case "affData": return json_({ ok: true, version: 6, products: affProducts_(true), clicks: affLog_("Clics Amazon", K_COLS.length), visits: affLog_("Visites Bon Gadget", V_COLS.length) });
+      case "affData": return json_({ ok: true, version: 7, products: affProducts_(true), clicks: affLog_("Clics Amazon", K_COLS.length), visits: affLog_("Visites Bon Gadget", V_COLS.length) });
       case "affSave": return json_(affSave_(d.product));
       case "affDelete": return json_(affDelete_(d.id));
     }

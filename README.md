@@ -8,3 +8,5 @@ Site sans base de données, publié avec GitHub Pages. Les produits et les comma
 - `pays.js` : pays, indicatifs et longueurs de numéros.
 
 Commande : enregistrée dans l'onglet « Commandes », e-mail envoyé, puis WhatsApp s'ouvre avec la commande déjà écrite.
+
+Ajout automatique (programme v7) : un produit écrit dans `nouveaux-produits.json` est copié une seule fois dans le Google Sheets. Pour le modifier ensuite depuis GitHub, augmenter son `rev`. Les changements et suppressions faits dans l'admin sont respectés. Ne jamais y mettre de coût d'achat : ce fichier est public.
