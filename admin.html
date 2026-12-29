@@ -62,7 +62,7 @@
   .seg button { border:0; background:none; padding:7px 12px; border-radius:8px; font-weight:600; color:var(--muted); cursor:pointer; }
   .seg button.on { background:#fff; color:var(--ink); box-shadow:var(--shadow); }
   /* graphique */
-  .chart .ln { fill:none; stroke:var(--series-1); stroke-width:2.5px; stroke-linejoin:round; stroke-linecap:round; } .chart .dt, .chart .dr { fill:none; stroke-linecap:round; stroke:var(--series-1); stroke-width:9px; } .chart .dr { stroke:#fff; stroke-width:13px; }
+  .chart .ln { fill:none; stroke:var(--series-1); stroke-width:2.5px; stroke-linejoin:round; stroke-linecap:round; } .chart .dt, .chart .dr { fill:none; stroke-linecap:round; stroke:var(--series-1); stroke-width:9px; } .chart .dr { stroke:var(--ring,#fff); stroke-width:13px; }
   .chart .mk { opacity:0; pointer-events:none; } .chart .hit:hover .mk { opacity:1; }
   .chart { position:relative; height:220px; } .chart svg { width:100%; height:100%; display:block; overflow:visible; }
   .tip { position:absolute; pointer-events:none; background:var(--navy); color:#fff; padding:7px 10px; border-radius:8px; font-size:12px; white-space:nowrap; transform:translate(-50%, -110%); opacity:0; transition:opacity .12s; }
@@ -74,6 +74,28 @@
   @keyframes livep { 0% { box-shadow:0 0 0 0 rgba(10,172,35,.45); } 70%, 100% { box-shadow:0 0 0 9px rgba(10,172,35,0); } } @media (prefers-reduced-motion:reduce) { .live-dot.on { animation:none; } }
   .live-n { margin:8px 0; font-size:15px; } .live-n b { font-size:18px; }
   .live-row { display:flex; align-items:center; gap:10px; padding:9px 0; border-top:1px solid var(--line); } .live-e { font-size:18px; } .live-t { flex:1; min-width:0; overflow-wrap:anywhere; }
+  /* tableau de bord */
+  #dash { --gap:16px; } #dash .card { border-color:#eceef3; border-radius:18px; box-shadow:0 1px 2px rgba(16,24,40,.04), 0 6px 20px rgba(16,24,40,.05); } #dash .card.pad { padding:20px 22px; } #dash .card h3 { font-size:16px; letter-spacing:-.1px; }
+  .hero { position:relative; overflow:hidden; border-radius:22px; color:#fff; padding:24px 26px 16px; margin-bottom:var(--gap); background:radial-gradient(900px 380px at 88% -30%, #2f56a8 0%, rgba(47,86,168,0) 65%), linear-gradient(140deg, #13234a, #0f1b33 60%); box-shadow:0 14px 34px rgba(15,27,51,.28); }
+  .hero-top { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; } .hero h1 { margin:0; font-size:22px; letter-spacing:-.3px; } .hero p { margin:3px 0 0; color:#b9c5dc; }
+  .hero .seg { background:rgba(255,255,255,.10); } .hero .seg button { color:#c9d3e6; } .hero .seg button.on { background:var(--gold); color:var(--navy); box-shadow:none; }
+  .hero-main { display:flex; align-items:flex-end; justify-content:space-between; gap:20px 34px; flex-wrap:wrap; margin-top:20px; } .hero-main .lab { color:#b9c5dc; font-weight:600; font-size:13px; }
+  .hero-main .big { font-size:44px; line-height:1.1; font-weight:800; letter-spacing:-1.4px; margin:2px 0 6px; } .hero .delta.up { color:#6ee79a; } .hero .delta.down { color:#ffa3a3; } .hero .delta.flat { color:#b9c5dc; }
+  .hero-side { display:flex; } .hero-side > div { padding:2px 22px; border-left:1px solid rgba(255,255,255,.14); } .hero-side > div:last-child { padding-right:0; } .hero-side b { display:block; font-size:21px; letter-spacing:-.4px; margin:3px 0; white-space:nowrap; } .hero-side .delta { font-weight:600; }
+  .hero .chart { height:190px; margin-top:10px; --series-1:#f2b705; --grid:rgba(255,255,255,.09); --axis:#a9b7d1; --ring:#13234a; } .hero .empty { color:#b9c5dc; padding-top:70px !important; }
+  .hero .tip { background:#fff; color:var(--ink); }
+  .acts { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:var(--gap); margin-bottom:var(--gap); } .act { display:flex; align-items:center; gap:14px; text-align:left; border:1px solid #eceef3; background:#fff; border-radius:18px; padding:16px 18px; cursor:pointer; box-shadow:0 1px 2px rgba(16,24,40,.04), 0 6px 20px rgba(16,24,40,.05); transition:transform .15s, box-shadow .15s; }
+  .act:hover { transform:translateY(-2px); box-shadow:0 10px 26px rgba(16,24,40,.10); } .act:focus-visible { outline:3px solid var(--brand); outline-offset:2px; } .act .bub { width:46px; height:46px; border-radius:14px; display:grid; place-items:center; flex:none; } .act .bub .ic { width:22px; height:22px; } .act b { display:block; font-size:23px; letter-spacing:-.5px; line-height:1.15; white-space:nowrap; } .act span span { color:var(--muted); font-size:13px; }
+  .act.hot { border-color:#f2b705; background:#fffaf0; }
+  .stats { display:grid; grid-template-columns:repeat(4, auto); justify-content:space-between; gap:12px 18px; margin:4px 0 12px; } .stats b { display:block; font-size:24px; letter-spacing:-.5px; } .stats span { color:var(--muted); font-size:13px; }
+  .sec { margin:26px 0 12px; font-size:18px; letter-spacing:-.2px; } .who { display:flex; align-items:center; gap:10px; } .ava { width:34px; height:34px; border-radius:50%; background:#e8eefb; color:#1f4fa3; display:grid; place-items:center; font-weight:800; font-size:13px; flex:none; }
+  .two > .card > .live, #live .live { margin:0; } #live { margin-bottom:0; } #dash .grid { gap:var(--gap); } #dash .two > * { min-width:0; } #live .live { height:100%; }
+  .nav.on { box-shadow:inset 3px 0 0 var(--gold); }
+  @media (max-width:1050px) { .acts { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+  @media (max-width:860px) { .nav.on { box-shadow:inset 0 2px 0 var(--gold); } #dash { --gap:12px; } .hero { padding:18px 16px 12px; border-radius:20px; } .hero-main .big { font-size:36px; } .hero-main { margin-top:16px; } .hero-side { width:100%; justify-content:space-between; } .hero-side > div { padding:0 0 0 10px; } .hero-side > div:first-child { padding-left:0; border-left:0; } .hero-side b { font-size:16px; } .hero-side .delta { font-size:11px; } .hero .seg { width:100%; } .hero .seg button { flex:1; padding:7px 4px; }
+    .act { flex-direction:column; align-items:flex-start; gap:10px; padding:14px; } .act b { font-size:20px; } .act .bub { width:40px; height:40px; } #dash .card.pad { padding:16px; } }
+  .t th.num { text-align:right; } @media (max-width:560px) { .stats { grid-template-columns:1fr 1fr; justify-content:stretch; } .who .ava { display:none; } #dash .t td, #dash .t th { padding-left:3px; padding-right:3px; } #dash .t .chip { font-size:11px; padding:3px 7px; } }
+  @media (prefers-reduced-motion:reduce) { .act { transition:none; } .act:hover { transform:none; } }
   .st-row { display:grid; grid-template-columns:auto 1fr auto; gap:10px; align-items:center; padding:9px 0; border-bottom:1px solid var(--line); }
   .st-row:last-child { border-bottom:0; }
   .chip { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:700; border-radius:99px; padding:4px 10px; white-space:nowrap; }
@@ -176,6 +198,27 @@
   @keyframes fade { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
   @keyframes sh { to { background-position:-200% 0; } }
   @media (prefers-reduced-motion: reduce) { *, *::after { animation:none !important; transition:none !important; } }
+  /* cartes en trois colonnes */
+  main:has(#dash:not([hidden])) { max-width:1320px; } .dh { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:16px; } .dh h1 { margin:0; font-size:26px; font-weight:700; letter-spacing:-.4px; } .dh .seg { background:#e6e9ef; } .dh .seg button.on { background:var(--navy); color:#fff; }
+  #dash .acts { gap:12px; margin-bottom:14px; } #dash .act { border-radius:10px; padding:11px 14px; box-shadow:0 1px 2px rgba(16,24,40,.06); gap:11px; } #dash .act .bub { width:36px; height:36px; border-radius:9px; } #dash .act .bub .ic { width:18px; height:18px; } #dash .act b { font-size:18px; } #dash .act span span { font-size:12.5px; line-height:1.25; display:block; }
+  .d3 { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:16px; align-items:start; } .dc { display:grid; gap:16px; min-width:0; } #dash .c, #dash #live .card { border-radius:10px; padding:18px 20px; box-shadow:0 1px 3px rgba(16,24,40,.08); border-color:#e6e9ef; min-width:0; }
+  .c header { display:flex; justify-content:space-between; align-items:baseline; gap:10px; } #dash .c h3 { margin:0; font-size:15px; font-weight:650; } .see { border:0; background:none; color:#1d5fd1; font-weight:600; font-size:13px; cursor:pointer; padding:4px 0; }
+  .bigl { display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin:6px 0 8px; } .bigl b { font-size:31px; font-weight:650; letter-spacing:-1px; white-space:nowrap; } .ch { font-style:normal; font-weight:600; white-space:nowrap; } .ch.up { color:#0b7a43; } .ch.down { color:#c9302f; } .ch.flat { color:var(--muted); } .bigl .ch { font-size:18px; }
+  .rw { display:grid; grid-template-columns:minmax(0, 1fr) auto 62px; gap:8px; align-items:center; padding:7px 0; font-size:14px; } .rw:not(:has(em)):not(.two2) { grid-template-columns:minmax(0, 1fr) auto; } .rw > span:first-child { overflow-wrap:anywhere; } .rw > .chip { justify-self:start; } .rw b { font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap; } .rw em { font-style:normal; text-align:right; font-size:13px; } .c header + .rw { margin-top:8px; } .two2 { grid-template-columns:minmax(0, 1fr) auto auto; border-top:1px solid #f0f2f6; } .two2 small { display:block; color:var(--muted); font-size:12px; } .none { color:var(--muted); font-size:13px; margin:4px 0 0; }
+  .cv { position:relative; margin-top:10px; touch-action:pan-y; } .cv svg { width:100%; height:auto; display:block; } .cv .ln { fill:none; stroke:var(--series-1); stroke-width:2.2px; stroke-linejoin:round; stroke-linecap:round; } .cv .ln.old { stroke:#b6bfcc; stroke-width:1.8px; } .leg { display:flex; justify-content:flex-end; gap:14px; margin-top:8px; font-size:12.5px; color:var(--muted); } .leg i { display:inline-block; width:11px; height:11px; border-radius:3px; background:var(--series-1); margin-right:6px; vertical-align:-1px; } .nochart { color:var(--muted); font-size:13px; padding:34px 0; text-align:center; }
+  @media (max-width:1100px) { .d3 { grid-template-columns:repeat(2, minmax(0, 1fr)); } .dc:last-child { grid-column:1 / -1; grid-template-columns:repeat(2, minmax(0, 1fr)); align-items:start; } }
+  @media (max-width:860px) { .dh h1 { font-size:22px; } .dh .seg { width:100%; } .dh .seg button { flex:1 1 auto; padding:8px 4px; font-size:13px; } #dash .acts { gap:8px; } #dash .act { flex-direction:row; align-items:center; padding:10px; gap:9px; } #dash .act .bub { width:32px; height:32px; }
+    .d3 { display:flex; flex-direction:column; gap:12px; align-items:stretch; } .d3 .dc { display:contents; } .o1 { order:1; } .o2 { order:2; } .o3 { order:3; } .o4 { order:4; } .o5 { order:5; } .o6 { order:6; } .o7 { order:7; } .o8 { order:8; } .o9 { order:9; } .o10 { order:10; } .o11 { order:11; } .o12 { order:12; } .o13 { order:13; } .o14 { order:14; } .o15 { order:15; } #dash .c, #dash #live .card { padding:16px; } }
+  /* version aérée */
+  #dash { --gap:24px; } main:has(#dash:not([hidden])) { max-width:1240px; padding-top:32px; } .dh { margin-bottom:24px; }
+  .e1 { display:grid; grid-template-columns:minmax(0, 1.75fr) minmax(0, 1fr); gap:24px; margin-bottom:24px; } .e2 { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:24px; align-items:stretch; margin-top:24px; }
+  #dash .c, #dash #live .card { border-radius:16px; padding:26px 28px; border-color:#eceff4; box-shadow:0 1px 2px rgba(16,24,40,.04); } #dash .c h3, #dash #live h3 { font-size:16px; } .bigl { margin:10px 0 4px; } .bigl b { font-size:36px; } .ca .bigl b { font-size:50px; letter-spacing:-2px; font-weight:750; } .ca .bigl { justify-content:flex-start; gap:16px; } .none { font-size:14px; } .ben { margin:12px 0 4px; font-size:15px; color:var(--muted); } .ben b { color:var(--ink); }
+  .cv { margin-top:18px; } .rw { padding:13px 0; font-size:15px; border-top:1px solid #f0f2f6; } .c header + .rw { margin-top:12px; } .c header + .rw, .c header + .rw.two2 { border-top:0; }
+  .todo2 { display:flex; flex-direction:column; } .todo2 h3 { margin:4px 0 14px; font-size:16px; } #dash .todo2 .acts { grid-template-columns:1fr; gap:14px; margin:0; flex:1; } #dash .todo2 .act { border-radius:16px; padding:16px 20px; gap:16px; box-shadow:0 1px 2px rgba(16,24,40,.04); } #dash .todo2 .act .bub { width:44px; height:44px; border-radius:12px; } #dash .todo2 .act b { font-size:22px; } #dash .todo2 .act span span { font-size:14px; }
+  #dash .alertbar { margin:24px 0 0; padding:16px 20px; border-radius:16px; } .more { margin-top:24px; } .more summary { cursor:pointer; font-weight:700; font-size:15px; color:#1d5fd1; padding:14px 0; text-align:center; list-style:none; border:1px solid #dfe4ec; border-radius:14px; background:#fff; } .more summary::-webkit-details-marker { display:none; } .more summary::after { content:" ▾"; } .more[open] summary::after { content:" ▴"; }
+  .live-row { padding:13px 0; } .live-n { margin:12px 0; }
+  @media (max-width:1050px) { .e1 { grid-template-columns:1fr; } #dash .todo2 .acts { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+  @media (max-width:860px) { main:has(#dash:not([hidden])) { padding-top:20px; } .dh { margin-bottom:18px; } .e1, .e2 { grid-template-columns:minmax(0, 1fr); gap:18px; } .e1 { margin-bottom:18px; } .e2 { margin-top:18px; } #dash .c, #dash #live .card { padding:20px; } .ca .bigl b { font-size:42px; } #dash .todo2 .acts { gap:12px; } #dash .todo2 .act { padding:14px; flex-direction:column; align-items:flex-start; gap:10px; } #dash .todo2 .act .bub { width:38px; height:38px; } }
 </style>
 </head>
 <body>
@@ -257,6 +300,7 @@ const TAGS = ["Nouveau", "Meilleure vente", "Idée cadeau", "Promo", "Spécial c
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" })[c]);
 const fmt = n => Math.round(n).toLocaleString("fr-FR").replace(/\u202f|\u00a0/g, " ");
+const fmt1 = n => (Math.round(n * 10) / 10).toLocaleString("fr-FR").replace(/\u202f|\u00a0/g, " ");
 const fcfa = n => fmt(n) + " F";
 const icon = (n, cls = "ic") => `<svg class="${cls}"><use href="#i-${n}"/></svg>`;
 const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} }, del: k => { try { localStorage.removeItem(k); } catch {} } };
@@ -379,13 +423,55 @@ function badges() {
 
 // ---------- tableau de bord ----------
 const DAY = 86400000;
+function day0(d = new Date()) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); }
 function range(p) {
-  const now = new Date(), end = now.getTime();
+  const end = Date.now(), n = new Date();
   if (p === "all") return [0, end];
-  if (p === "month") return [new Date(now.getFullYear(), now.getMonth(), 1).getTime(), end];
-  return [end - Number(p) * DAY, end];
+  if (p === "month") return [new Date(n.getFullYear(), n.getMonth(), 1).getTime(), end];
+  return [day0() - (p === "today" ? 0 : Number(p) - 1) * DAY, end];
 }
-function prevRange(p) { if (p === "all") return null; const [a, b] = range(p); if (p === "month") { const n = new Date(a); return [new Date(n.getFullYear(), n.getMonth() - 1, 1).getTime(), a]; } return [a - (b - a), a]; }
+// période d'avant, arrêtée à la même heure pour comparer des durées égales
+function prevRange(p) {
+  if (p === "all") return null; const [a, b] = range(p);
+  if (p === "month") { const n = new Date(a), q = new Date(n.getFullYear(), n.getMonth() - 1, 1).getTime(); return [q, Math.min(q + (b - a), a - 1)]; }
+  const w = p === "today" ? DAY : Number(p) * DAY; return [a - w, b - w];
+}
+// valeurs par heure, par jour ou par mois : { labels, now, cur, prev }
+function buckets(p, items) {
+  const [a] = range(p), pr = prevRange(p), n = new Date();
+  if (p === "all") {
+    const m = new Map(); for (const [t, v] of items) { const d = new Date(t), k = d.getFullYear() * 12 + d.getMonth(); m.set(k, (m.get(k) || 0) + v); }
+    const e = n.getFullYear() * 12 + n.getMonth(), st = Math.min(e - 1, ...m.keys()), labels = [], cur = [];
+    for (let k = st; k <= e; k++) { labels.push(new Date(Math.floor(k / 12), k % 12, 1).toLocaleDateString("fr-FR", { month: "short", year: "2-digit" })); cur.push(m.get(k) || 0); }
+    return { labels, cur, prev: null };
+  }
+  const H = p === "today", step = H ? DAY / 24 : DAY, cnt = H ? 24 : p === "month" ? new Date(n.getFullYear(), n.getMonth() + 1, 0).getDate() : Number(p), now = Math.min(cnt - 1, Math.floor((Date.now() - a) / step));
+  const cur = Array(now + 1).fill(0), prev = Array(cnt).fill(0);
+  for (const [t, v] of items) { if (t >= a) { const i = Math.floor((t - a) / step); if (i <= now) cur[i] += v; } else if (t >= pr[0]) { const i = Math.floor((t - pr[0]) / step); if (i < cnt) prev[i] += v; } }
+  return { labels: Array.from({ length: cnt }, (_, i) => H ? i + " h" : new Date(a + i * DAY).toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" })), cur, prev };
+}
+const PNAMES = { today: ["Hier", "Aujourd'hui"], 7: ["7 jours d'avant", "Ces 7 jours"], 30: ["30 jours d'avant", "Ces 30 jours"], month: ["Mois dernier", "Ce mois"], all: ["", "Par mois"] };
+const curves = {}; let moreOpen = false;
+function curve(id, b, show, int, wide = 440) {
+  const W = innerWidth < 700 ? 330 : wide; curves[id] = { b, show, W }; const all = b.cur, mx = Math.max(...all);
+  if (!mx) return `<div class="nochart">Rien pour l'instant sur cette période.</div>`;
+  const H = innerWidth < 700 ? 170 : 200, L = 38, B = 22, n = b.labels.length, e = Math.pow(10, Math.floor(Math.log10(mx))), k = [1, 2, 4, 5, 8, 10].find(q => q * e >= mx), top = Math.max(int ? 2 : 1, k * e), steps = k === 5 ? 5 : top === 2 ? 2 : 4;
+  const x = i => L + 6 + (n > 1 ? i / (n - 1) : .5) * (W - L - 14), y = v => H - B - v / top * (H - B - 8), P = a => a.map((v, i) => [x(i), y(v)]);
+  let g = ""; for (let i = 0; i <= steps; i++) { const v = top * i / steps; if (int && v % 1) continue; g += `<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#edf0f4"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#6b7280">${v >= 1000 ? fmt1(v / 1000) + " k" : fmt1(v)}</text>`; }
+  const ev = Math.max(1, Math.round((n - 1) / (W > 500 ? 7 : 4))); for (let i = 0; i < n; i += ev) g += `<text x="${x(i)}" y="${H - 5}" text-anchor="${i + ev >= n && i > 0 ? "end" : "middle"}" font-size="11" fill="#6b7280">${b.labels[i]}</text>`;
+  const c = P(b.cur), l = c[c.length - 1]; if (c.length > 1) g += `<path d="${smooth(c)} L${l[0]},${H - B} L${c[0][0]},${H - B} Z" fill="var(--series-1)" opacity=".09"/><path d="${smooth(c)}" class="ln"/>`;
+  g += `<circle cx="${l[0]}" cy="${l[1]}" r="4" fill="var(--series-1)" stroke="#fff" stroke-width="2"/><line class="cx" y1="8" y2="${H - B}" stroke="#9ca3af" opacity="0"/>`;
+  return `<div class="cv" id="${id}" data-l="${L + 6}" data-w="${W - L - 14}"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Courbe">${g}</svg><div class="tip"></div></div>`;
+}
+function wireCurves() {
+  document.querySelectorAll("#dash .cv").forEach(el => {
+    const { b, show, W } = curves[el.id], tip = el.querySelector(".tip"), cx = el.querySelector(".cx"), n = b.labels.length;
+    el.onpointermove = ev => { const r = el.getBoundingClientRect(), u = (ev.clientX - r.left) / r.width * W, i = Math.max(0, Math.min(n - 1, Math.round((u - +el.dataset.l) / +el.dataset.w * (n - 1)))), px = +el.dataset.l + (n > 1 ? i / (n - 1) : .5) * +el.dataset.w;
+      tip.innerHTML = `<b>${b.cur[i] === undefined ? "à venir" : show(b.cur[i])}</b>${b.labels[i]}${b.prev ? `<br>${PNAMES[period][0]} : ${show(b.prev[i])}` : ""}`; cx.setAttribute("x1", px); cx.setAttribute("x2", px); cx.setAttribute("opacity", 1);
+      const h = tip.offsetWidth / 2 + 2; tip.style.left = Math.max(h, Math.min(r.width - h, px / W * r.width)) + "px"; tip.style.top = "26px"; tip.style.opacity = 1; };
+    el.onpointerleave = () => { tip.style.opacity = 0; cx.setAttribute("opacity", 0); };
+  });
+}
 function costOf(o) {
   if (o.unitCost !== null && o.unitCost !== undefined && o.unitCost !== "") return o.unitCost;
   const p = DATA.products.find(x => x.id === o.productId); return p && p.cost !== null && p.cost !== undefined ? p.cost : null;
@@ -453,96 +539,41 @@ function vstats([a, b]) {
   const seen = new Set(); for (const v of rows) if (v[2] === "produit" && v[3]) { const k = v[1] + "|" + v[3]; if (!seen.has(k)) { seen.add(k); prod[v[3]] = (prod[v[3]] || 0) + 1; } }
   return { rows, visitors: first.size, views: rows.length, prodViews: rows.filter(v => v[2] === "produit").length, carts: new Set(rows.filter(v => v[2] === "panier").map(v => v[1])).size, src, dev, prod };
 }
-function visitsBlock(r, pr, s, byMonth) {
-  if (!DATA.visits) return `<div class="card pad" style="margin-top:14px"><h3>Visites du site</h3><p class="sub" style="margin:0">Le comptage des visites démarre dès que la nouvelle version du programme Google est installée. Les chiffres apparaîtront ici.</p></div>`;
-  const v = vstats(r), pv = pr ? vstats(pr) : null, conv = v.visitors ? s.gs.length / v.visitors * 100 : 0;
-  const kpi = (ic, label, val, d, color) => `<div class="card kpi"><div class="top">${label}<span class="badge" style="${color || ""}">${icon(ic)}</span></div><b>${val}</b>${d || '<span class="delta flat">&nbsp;</span>'}</div>`;
-  const srcs = Object.entries(v.src).sort((x, y) => y[1] - x[1]), smax = Math.max(1, ...srcs.map(x => x[1]));
-  const prods = Object.entries(v.prod).sort((x, y) => y[1] - x[1]).slice(0, 5), pmax = Math.max(1, ...prods.map(x => x[1]));
-  const pname = id => (DATA.products.find(p => p.id === id) || { name: id }).name;
-  const mob = v.dev.Mobile || 0, tot = v.visitors || 1;
-  return `
-    <h2 style="margin:26px 0 10px;font-size:18px">Visites du site${period === "all" ? ' <span class="muted small" style="font-weight:500">(90 derniers jours)</span>' : ""}</h2>
-    <div class="grid kpis">
-      ${kpi("eye", "Visiteurs", fmt(v.visitors), pv && delta(v.visitors, pv.visitors), "background:#e8f1ff;color:#1f6feb")}
-      ${kpi("list", "Pages vues", fmt(v.views), pv && delta(v.views, pv.views), "background:#eef0f4;color:#374151")}
-      ${kpi("box", "Fiches produit vues", fmt(v.prodViews), `<span class="delta flat">${v.carts} visiteur(s) ont ouvert le panier</span>`, "background:var(--amber-soft);color:var(--amber)")}
-      ${kpi("trend", "Taux de commande", (conv ? conv.toFixed(conv < 10 ? 1 : 0) : 0) + " %", `<span class="delta flat">${s.gs.length} commande(s) pour ${fmt(v.visitors)} visiteur(s)</span>`, "background:var(--green-soft);color:#0b7a43")}
-    </div>
-    <div class="grid two" style="margin-top:14px">
-      <div class="card pad"><h3>Visiteurs ${byMonth ? "par mois" : "par jour"}</h3><p class="sub">Chaque personne est comptée une fois par jour.</p>
-        <div class="chart" id="vchart">${chart(vseries(r, byMonth), byMonth, "Pas encore de visite sur cette période.", "Visiteurs")}<div class="tip" id="vtip"></div></div></div>
-      <div class="card pad"><h3>D'où viennent tes visiteurs</h3><p class="sub">${fmt(mob)} sur téléphone · ${fmt(v.visitors - mob)} sur ordinateur</p>
-        ${srcs.length ? srcs.slice(0, 6).map(([k, n]) => `<div class="hbar"><span>${esc(k)}</span><b>${n} <span class="muted small">(${Math.round(n / tot * 100)} %)</span></b><div class="track"><div class="fill" style="width:${n / smax * 100}%"></div></div></div>`).join("") : `<p class="muted small">Pas encore de visite.</p>`}
-        <h3 style="margin-top:18px">Produits les plus regardés</h3>
-        ${prods.length ? prods.map(([k, n]) => `<div class="hbar"><span>${esc(pname(k))}</span><b>${n}</b><div class="track"><div class="fill" style="width:${n / pmax * 100}%"></div></div></div>`).join("") : `<p class="muted small">Aucune fiche produit vue sur la période.</p>`}
-      </div>
-    </div>`;
-}
-function vseries(r, byMonth) {
-  const b = new Map(), seen = new Set();
-  if (!byMonth) { const days = Math.min(92, Math.ceil((r[1] - r[0]) / DAY)); for (let i = days - 1; i >= 0; i--) b.set(new Date(r[1] - i * DAY).toISOString().slice(0, 10), 0); }
-  for (const v of (DATA.visits || [])) {
-    if (v[0] < r[0] || v[0] > r[1]) continue;
-    const day = new Date(v[0]).toISOString().slice(0, 10), k = byMonth ? day.slice(0, 7) : day, id = day + v[1];
-    if (seen.has(id) || (!byMonth && !b.has(k))) continue; seen.add(id); b.set(k, (b.get(k) || 0) + 1);
-  }
-  return [...b.entries()].sort((x, y) => x[0].localeCompare(y[0]));
-}
 function renderDash() {
-  const r = range(period), s = stats(r), pr = prevRange(period), ps = pr ? stats(pr) : null;
-  const avg = s.livG.length ? s.ca / s.livG.length : 0, rate = s.gs.length ? Math.round(s.livG.length / s.gs.length * 100) : 0;
-  const kpi = (ic, label, val, d, color) => `<div class="card kpi"><div class="top">${label}<span class="badge" style="${color || ""}">${icon(ic)}</span></div><b>${val}</b>${d || '<span class="delta flat">&nbsp;</span>'}</div>`;
-  // ventes livrées par jour (ou par mois pour « tout »)
-  const byMonth = period === "all", buckets = new Map();
-  const start = byMonth ? null : new Date(r[0]);
-  if (!byMonth) { const days = Math.min(92, Math.ceil((r[1] - r[0]) / DAY)); for (let i = days - 1; i >= 0; i--) { const d = new Date(r[1] - i * DAY); buckets.set(d.toISOString().slice(0, 10), 0); } }
-  for (const o of s.liv) { const k = String(o.date).slice(0, byMonth ? 7 : 10); if (byMonth || buckets.has(k)) buckets.set(k, (buckets.get(k) || 0) + o.total); }
-  const series = [...buckets.entries()].sort((a, b) => a[0].localeCompare(b[0]));
-  const status = Object.fromEntries(STATUTS.map(x => [x, s.gs.filter(o => o.status === x).length]));
-  const top = {}; for (const o of s.liv) { top[o.product] = top[o.product] || { n: 0, ca: 0 }; top[o.product].n += o.quantity; top[o.product].ca += o.total; }
-  const tops = Object.entries(top).sort((a, b) => b[1].ca - a[1].ca).slice(0, 5), topMax = Math.max(1, ...tops.map(t => t[1].ca));
-  const recent = groups(DATA.orders).sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 6);
-  const open = groups(DATA.orders), news = open.filter(o => o.status === "Nouvelle").length, conf = open.filter(o => o.status === "Confirmée").length, rv = DATA.reviews.filter(x => x.status === "En attente").length;
-  const hour = new Date().getHours();
+  const r = range(period), s = stats(r), pr = prevRange(period), ps = pr ? stats(pr) : null, all = groups(DATA.orders), T = o => new Date(o.date).getTime();
+  const ch = (c, p) => { if (p === null || p === undefined) return ""; if (!p && !c) return `<i class="ch flat">–</i>`; if (!p) return `<i class="ch up">nouveau</i>`; const q = (c - p) / Math.abs(p) * 100, v = Math.abs(Math.round(q)); return `<i class="ch ${v ? q > 0 ? "up" : "down" : "flat"}">${v ? (q > 0 ? "↑ " : "↓ ") + v + " %" : "="}</i>`; };
+  const P = (f) => ps ? f(ps) : null, V = DATA.visits ? vstats(r) : null, pV = V && pr ? vstats(pr) : null, pc = n => String(n.toFixed(n < 10 ? 1 : 0)).replace(".", ",") + " %";
+  const card = (cls, title, big, d, body, go, lab) => `<section class="card c ${cls}"><header><h3>${title}</h3>${go ? `<button class="see" data-go="${go}">${lab || "Voir"}</button>` : ""}</header>${big ? `<div class="bigl"><b>${big}</b>${d || ""}</div>` : ""}${body || ""}</section>`;
+  const row = (l, v, d) => `<div class="rw"><span>${l}</span><b>${v}</b>${d === undefined ? "" : `<em>${d}</em>`}</div>`, none = t => `<p class="none">${t}</p>`;
+  const tally = (list, key, val) => { const m = {}; for (const o of list) { const k = key(o) || "Non précisé"; m[k] = (m[k] || 0) + val(o); } return m; }, best = (m, n = 5) => Object.entries(m).sort((x, y) => y[1] - x[1]).slice(0, n);
+  const cash = all.filter(o => o.status === "Confirmée").filter(isCOD).reduce((n, o) => n + o.total, 0), avg = x => x.livG.length ? x.ca / x.livG.length : 0;
+  const units = x => tally(x.liv, o => o.product, o => o.quantity), u = units(s), pu = P(units), city = x => tally(x.livG, o => o.city, o => o.total), ci = city(s), pci = P(city);
+  const tel = o => String(o.phone).replace(/\D/g, "").slice(-8), back = (x, from) => { const c = {}; x.gs.forEach(o => c[tel(o)] = (c[tel(o)] || 0) + 1); const old = new Set(all.filter(o => T(o) < from).map(tel)), k = Object.keys(c); return { n: k.length, b: k.filter(t => c[t] > 1 || old.has(t)).length }; }, bk = back(s, r[0]);
+  const conv = V && V.visitors ? Math.min(100, s.gs.length / V.visitors * 100) : 0, pconv = pV && pV.visitors ? ps.gs.length / pV.visitors * 100 : null, cnt = k => s.gs.filter(o => o.status === k).length;
+  const seen = new Set(), vis = (DATA.visits || []).filter(v => { const k = day0(new Date(v[0])) + v[1]; return seen.has(k) ? false : seen.add(k); }).map(v => [v[0], 1]);
+  const recent = all.slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 5), pname = id => esc((DATA.products.find(p => p.id === id) || { name: id }).name);
+  const vt = n => n + " visiteur" + (n > 1 ? "s" : ""), cm = n => n + " commande" + (n > 1 ? "s" : "");
   $("#dash").innerHTML = `
-    <div class="head"><div><h1>${hour < 12 ? "Bonjour" : hour < 18 ? "Bon après-midi" : "Bonsoir"} 👋</h1><p>Voici comment se porte ta boutique.</p>${canInstall() ? `<button class="btn ghost sm" id="install2" style="margin-top:8px">${icon("dl")}Installer l'appli sur ce téléphone</button>` : ""}</div>
-      <div class="seg" id="seg">${[["7", "7 jours"], ["30", "30 jours"], ["month", "Ce mois"], ["all", "Tout"]].map(([v, t]) => `<button data-p="${v}" class="${v === period ? "on" : ""}">${t}</button>`).join("")}</div></div>
-    ${alertBar()}
+    <div class="dh"><h1>Tableau de bord</h1><div class="seg" id="seg">${[["today", "Aujourd'hui"], ["7", "7 jours"], ["30", "30 jours"], ["month", "Ce mois"], ["all", "Tout"]].map(([v, t]) => `<button data-p="${v}" class="${v === period ? "on" : ""}">${t}</button>`).join("")}</div></div>
+    ${canInstall() ? `<button class="btn ghost sm" id="install2" style="margin-bottom:12px">${icon("dl")}Installer l'appli sur ce téléphone</button>` : ""}
+    <div class="e1">
+      ${card("ca", "Chiffre d'affaires", fcfa(s.ca), ch(s.ca, P(x => x.ca)), `<p class="none">${{ today: "aujourd'hui, comparé à hier à la même heure", 7: "ces 7 jours, comparé aux 7 jours d'avant", 30: "ces 30 jours, comparé aux 30 jours d'avant", month: "ce mois, comparé au mois dernier", all: "depuis le début" }[period]}</p><p class="ben">Bénéfice estimé <b>${fcfa(s.profit)}</b></p>` + curve("chart", buckets(period, DATA.orders.filter(o => o.status === "Livrée").map(o => [T(o), o.total])), fcfa, 0, 620))}
+      <div class="todo2"><h3>À faire maintenant</h3>${todayBlock()}</div>
+    </div>
     <div id="live">${liveBlock()}</div>
-    ${todayBlock()}
-    <div class="grid kpis">
-      ${kpi("money", "Chiffre d'affaires livré", fcfa(s.ca), ps && delta(s.ca, ps.ca))}
-      ${kpi("trend", "Bénéfice estimé", `<span style="color:${s.profit >= 0 ? "#0b7a43" : "var(--red)"}">${fcfa(s.profit)}</span>`, ps && delta(s.profit, ps.profit), "background:var(--green-soft);color:#0b7a43")}
-      ${kpi("cart", "Commandes", s.gs.length, ps && delta(s.gs.length, ps.gs.length), "background:var(--amber-soft);color:var(--amber)")}
-      ${kpi("check", "Taux de livraison", rate + " %", `<span class="delta flat">${s.livG.length} livrées · panier moyen ${avg ? fcfa(avg) : "–"}</span>`, "background:#f3e8ff;color:#7e22ce")}
+    <div class="e2">
+      ${card("", "Commandes reçues", s.gs.length, ch(s.gs.length, P(x => x.gs.length)), curve("ochart", buckets(period, all.map(o => [T(o), 1])), cm, 1), "orders")}
+      ${V ? card("", "Visiteurs de la boutique", fmt(V.visitors), pV ? ch(V.visitors, pV.visitors) : "", curve("vchart", buckets(period, vis), vt, 1)) : card("", "Visiteurs de la boutique", "", "", none("Le comptage démarre dès que la nouvelle version du programme Google est installée."))}
+      ${card("", "Dernières commandes", "", "", recent.map(o => `<div class="rw two2"><span>${esc(o.name)}<small>${esc(o.city)} · ${new Date(o.date).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}</small></span><b>${fcfa(o.total)}</b><span class="chip c-${esc(o.status)}">${esc(o.status)}</span></div>`).join("") || none("Pas encore de commande."), "orders", "Tout voir")}
+      ${card("", "Produits les plus vendus", "", "", best(u).map(([k, n]) => `<div class="rw"><span>${esc(k)}</span><b>${n} vendu${n > 1 ? "s" : ""}</b></div>`).join("") || none("Aucune vente livrée sur cette période."), "products", "Tout voir")}
     </div>
-    ${visitsBlock(r, pr, s, byMonth)}
-    <h2 style="margin:26px 0 10px;font-size:18px">Ventes</h2>
-    <div class="grid two" style="margin-top:14px">
-      <div class="card pad"><h3>Ventes livrées ${byMonth ? "par mois" : "par jour"}</h3><p class="sub">Montant des commandes passées en « Livrée ».</p>
-        <div class="chart" id="chart">${chart(series, byMonth)}<div class="tip" id="tip"></div></div></div>
-      <div class="card pad"><h3>À faire</h3><p class="sub">Ce qui t'attend aujourd'hui.</p>
-        <button class="todo" data-go="orders" data-f="Nouvelle"><span class="badge chip c-Nouvelle">${icon("bag")}</span><span><b>${news}</b><br><span class="muted">nouvelle(s) commande(s) à appeler</span></span></button>
-        <button class="todo" data-go="orders" data-f="Confirmée"><span class="chip c-Confirmée">${icon("box")}</span><span><b>${conf}</b><br><span class="muted">commande(s) confirmée(s) à livrer</span></span></button>
-        <button class="todo" data-go="carts"><span class="chip" style="background:#fdecec;color:var(--red)">${icon("cart")}</span><span><b>${toRelaunch().length}</b><br><span class="muted">panier(s) abandonné(s) à relancer</span></span></button>
-        <button class="todo" data-go="reviews"><span class="chip" style="background:#fff4e0;color:#c45500">${icon("star")}</span><span><b>${rv}</b><br><span class="muted">avis à valider</span></span></button>
-      </div>
-    </div>
-    <div class="grid two" style="margin-top:14px">
-      <div class="card pad"><h3>Dernières commandes</h3><p class="sub">Les 6 plus récentes.</p>
-        ${recent.length ? `<table class="t"><tr><th>Commande</th><th>Client</th><th>Statut</th><th class="num">Total</th></tr>${recent.map(o => `<tr><td><b>${esc(o.number)}</b><div class="small muted">${new Date(o.date).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}</div></td><td>${esc(o.name)}<div class="small muted">${esc(o.city)}</div></td><td><span class="chip c-${esc(o.status)}">${esc(o.status)}</span></td><td class="num"><b>${fcfa(o.total)}</b></td></tr>`).join("")}</table>` : `<div class="empty">Pas encore de commande.</div>`}</div>
-      <div class="card pad"><h3>Répartition des commandes</h3><p class="sub">Sur la période choisie.</p>
-        ${STATUTS.map(x => `<div class="st-row"><span class="chip c-${x}">${x}</span><div class="track" style="height:8px;background:#eef0f4;border-radius:99px;overflow:hidden"><div style="height:100%;width:${s.gs.length ? status[x] / s.gs.length * 100 : 0}%;background:${x === "Livrée" ? "#0aac23" : x === "Confirmée" ? "#f2a600" : x === "Nouvelle" ? "#257de0" : "#dc3c3d"};border-radius:99px"></div></div><b>${status[x]}</b></div>`).join("")}
-        <h3 style="margin-top:18px">Meilleurs produits</h3>
-        ${tops.length ? tops.map(([k, v]) => `<div class="hbar"><span>${esc(k)}</span><b>${fcfa(v.ca)}</b><div class="track"><div class="fill" style="width:${v.ca / topMax * 100}%"></div></div></div>`).join("") : `<p class="muted small">Aucune vente livrée sur la période.</p>`}
-      </div>
-    </div>
-    <div class="card pad" style="margin-top:14px"><h3>Calcul du bénéfice</h3>
-      <p class="sub">Ventes livrées ${fcfa(s.ca)} − coût d'achat ${fcfa(s.cost)} − livraisons gratuites ${fcfa(s.deliv)} (Cotonou et Calavi).</p>
-      <label class="f" style="max-width:280px"><span>Coût moyen d'une livraison gratuite</span><div class="in"><input id="deliv" type="number" min="0" value="${delivCost}"><span class="unit">FCFA</span></div></label>
-      ${s.noCost ? `<p class="err" style="margin:10px 0 0">${s.noCost} article(s) livré(s) sans coût d'achat : ajoute le coût dans « Produits » pour un bénéfice exact.</p>` : ""}
-    </div>`;
+    ${alertBar()}
+    <details class="more" id="more"${moreOpen ? " open" : ""}><summary>Plus de détails</summary><div class="e2">
+      ${V ? card("", "D'où viennent tes visiteurs", "", "", best(V.src, 6).map(([k, n]) => `<div class="rw"><span>${esc(k)}</span><b>${fmt(n)}</b></div>`).join("") || none("Pas encore de visite.")) + card("", "Produits les plus regardés", "", "", best(V.prod).map(([k, n]) => `<div class="rw"><span>${pname(k)}</span><b>${fmt(n)}</b></div>`).join("") || none("Aucune fiche vue.")) : ""}
+${card("o14", "Chiffre d'affaires par ville", "", "", best(ci).map(([k, n]) => row(esc(k), fcfa(n), ps ? ch(n, pci[k] || 0) : "")).join("") || none("Aucune vente livrée sur cette période."))}
+${card("o15", "Calcul du bénéfice", "", "", row("Chiffre d'affaires", fcfa(s.ca)) + row("Coût d'achat", "− " + fcfa(s.cost)) + row("Livraisons gratuites", "− " + fcfa(s.deliv)) + row("Bénéfice estimé", fcfa(s.profit)) + `<label class="f" style="margin-top:12px"><span>Coût moyen d'une livraison gratuite</span><div class="in"><input id="deliv" type="number" min="0" value="${delivCost}"><span class="unit">FCFA</span></div></label>${s.noCost ? `<p class="err" style="margin:10px 0 0">${s.noCost} article(s) livré(s) sans coût d'achat : ajoute le coût dans « Produits ».</p>` : ""}`)}
+    </div></details>`;
+  $("#more").ontoggle = e => { moreOpen = e.target.open; };
   drawLive();
   $("#seg").querySelectorAll("button").forEach(b => b.onclick = () => { period = b.dataset.p; renderDash(); });
   document.querySelectorAll("[data-today]").forEach(b => b.onclick = () => { statusFilter = b.dataset.today; renderOrders(); go("orders"); });
@@ -550,8 +581,7 @@ function renderDash() {
   const i2 = $("#install2"); if (i2) i2.onclick = () => $("#install").click();
   $("#deliv").onchange = e => { delivCost = Math.max(0, Number(e.target.value) || 0); store.set("aero_deliv", delivCost); renderDash(); };
   document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { if (b.dataset.f) statusFilter = b.dataset.f; renderOrders(); go(b.dataset.go); });
-  wireChart(series, byMonth);
-  wireChart(vseries(r, byMonth), byMonth, "#vchart", "#vtip", n => n + " visiteur" + (n > 1 ? "s" : ""));
+  wireCurves();
 }
 // courbe : une seule série, ligne lissée sans dépassement, repère et info-bulle au survol
 function smooth(pts) {
@@ -564,36 +594,6 @@ function smooth(pts) {
   let d = `M${f(pts[0][0])},${f(pts[0][1])}`;
   for (let i = 0; i < n - 1; i++) d += ` C${f(pts[i][0] + dx[i] / 3)},${f(pts[i][1] + t[i] * dx[i] / 3)} ${f(pts[i + 1][0] - dx[i] / 3)},${f(pts[i + 1][1] - t[i + 1] * dx[i] / 3)} ${f(pts[i + 1][0])},${f(pts[i + 1][1])}`;
   return d;
-}
-function chart(series, byMonth, empty = "Aucune vente livrée sur cette période.", label = "Ventes livrées") {
-  if (!series.some(x => x[1])) return `<div class="empty" style="padding-top:80px">${empty}</div>`;
-  const W = innerWidth < 700 ? 330 : 600, H = 200, L = 46, B = 22, n = series.length, max = Math.max(...series.map(x => x[1]));
-  const nice = Math.pow(10, Math.floor(Math.log10(max))); let k10 = Math.ceil(max / nice); if (k10 === 7) k10 = 8;
-  const top = k10 * nice, steps = k10 === 1 ? (nice >= 10 ? 5 : 1) : k10 === 10 ? 5 : k10 % 3 === 0 ? 3 : k10 % 4 === 0 ? 4 : k10, bw = (W - L) / n;
-  const y = v => (H - B) - v / top * (H - B - 8), pts = series.map(([, v], i) => [L + (i + .5) * bw, y(v)]);
-  const dot = (x, yy, c) => `<path d="M${x.toFixed(1)},${yy.toFixed(1)}h.01" class="${c}" vector-effect="non-scaling-stroke"/>`;
-  let g = "";
-  for (let i = 0; i <= steps; i++) { const v = top * i / steps, yy = y(v); g += `<line x1="${L}" x2="${W}" y1="${yy}" y2="${yy}" stroke="#eef0f4"/><text x="${L - 8}" y="${yy + 4}" text-anchor="end" font-size="11" fill="#6b7280">${v >= 1000 ? fmt(v / 1000) + " k" : fmt(v)}</text>`; }
-  if (n > 1) { const d = smooth(pts); g += `<path d="${d} L${pts[n - 1][0].toFixed(1)},${H - B} L${pts[0][0].toFixed(1)},${H - B} Z" fill="var(--series-1)" opacity=".1"/><path d="${d}" class="ln" vector-effect="non-scaling-stroke"/>`; }
-  g += dot(pts[n - 1][0], pts[n - 1][1], "dr") + dot(pts[n - 1][0], pts[n - 1][1], "dt");
-  const every = Math.ceil(n / (W < 600 ? 5 : 8));
-  series.forEach(([k], i) => {
-    if (i % every === 0) g += `<text x="${pts[i][0]}" y="${H - 6}" text-anchor="middle" font-size="11" fill="#6b7280">${byMonth ? k.slice(5) + "/" + k.slice(2, 4) : k.slice(8) + "/" + k.slice(5, 7)}</text>`;
-    g += `<g class="hit" data-i="${i}"><rect x="${L + i * bw}" y="0" width="${bw}" height="${H - B}" fill="transparent"/><g class="mk"><line x1="${pts[i][0]}" x2="${pts[i][0]}" y1="8" y2="${H - B}" stroke="#9ca3af" vector-effect="non-scaling-stroke"/>${dot(pts[i][0], pts[i][1], "dr")}${dot(pts[i][0], pts[i][1], "dt")}</g></g>`;
-  });
-  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${label}">${g}</svg>`;
-}
-function wireChart(series, byMonth, boxSel = "#chart", tipSel = "#tip", show = fcfa) {
-  const tip = $(tipSel), box = $(boxSel); if (!tip || !box) return;
-  box.querySelectorAll(".hit").forEach(h => {
-    h.onmouseenter = () => {
-      const [k, v] = series[+h.dataset.i], rb = h.querySelector("rect").getBoundingClientRect(), cb = box.getBoundingClientRect();
-      tip.innerHTML = `<b>${show(v)}</b>${byMonth ? k : new Date(k).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" })}`;
-      const half = tip.offsetWidth / 2 + 4, x = rb.left - cb.left + rb.width / 2;
-      tip.style.left = Math.max(half, Math.min(cb.width - half, x)) + "px"; tip.style.top = "30px"; tip.style.opacity = 1;
-    };
-    h.onmouseleave = () => { tip.style.opacity = 0; };
-  });
 }
 
 // ---------- commandes ----------
@@ -670,11 +670,12 @@ function todayBlock() {
   const all = groups(DATA.orders), d0 = new Date(); d0.setHours(0, 0, 0, 0);
   const today = all.filter(o => new Date(o.date) >= d0), news = all.filter(o => o.status === "Nouvelle"), conf = all.filter(o => o.status === "Confirmée");
   const cash = conf.filter(isCOD).reduce((n, o) => n + o.total, 0);
-  return `<div class="today">
-    <button data-today="Toutes"><span class="muted">Commandes aujourd'hui</span><b>${today.length}</b><span class="small muted">${fcfa(today.reduce((n, o) => n + o.total, 0))}</span></button>
-    <button data-today="Nouvelle" class="${news.length ? "hot" : ""}"><span class="muted">📞 À appeler</span><b>${news.length}</b><span class="small muted">nouvelle(s) commande(s)</span></button>
-    <button data-today="Confirmée"><span class="muted">🚚 À livrer</span><b>${conf.length}</b><span class="small muted">commande(s) confirmée(s)</span></button>
-    <button data-today="Confirmée"><span class="muted">💰 À encaisser</span><b>${fcfa(cash)}</b><span class="small muted">à la livraison</span></button></div>`;
+  const act = (attr, hot, ic, col, val, txt) => `<button class="act${hot ? " hot" : ""}" ${attr}><span class="bub" style="${col}">${icon(ic)}</span><span><b>${val}</b><span>${txt}</span></span></button>`, pl = (n, one, many) => n > 1 ? many : one, ca = toRelaunch().length;
+  return `<div class="acts">
+    ${act('data-today="Nouvelle"', news.length, "phone", "background:#e8f1ff;color:#1f6feb", news.length, pl(news.length, "commande à appeler", "commandes à appeler"))}
+    ${act('data-today="Confirmée"', false, "truck", "background:var(--amber-soft);color:var(--amber)", conf.length, pl(conf.length, "commande à livrer", "commandes à livrer"))}
+    ${act('data-today="Confirmée"', false, "money", "background:var(--green-soft);color:#0b7a43", fcfa(cash), "à encaisser à la livraison")}
+    ${act('data-go="carts"', ca, "cart", "background:var(--red-soft);color:var(--red)", ca, pl(ca, "panier à relancer", "paniers à relancer"))}</div>`;
 }
 function csv(rows) { return "\ufeff" + rows.map(r => r.map(v => { const t = String(v ?? ""); return /[;"\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; }).join(";")).join("\r\n"); }
 function download(name, text) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" })); a.download = name; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
