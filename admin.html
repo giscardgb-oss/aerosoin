@@ -67,6 +67,11 @@
   .tip b { display:block; font-size:13px; }
   .hbar { display:grid; grid-template-columns:minmax(0, 1fr) auto; gap:4px 10px; align-items:center; margin:10px 0; font-size:13px; }
   .hbar .track { grid-column:1 / -1; height:8px; background:#eef0f4; border-radius:99px; overflow:hidden; } .hbar .fill { height:100%; border-radius:99px; background:var(--series-1); }
+  .live { margin-bottom:14px; } .live-h { display:flex; align-items:center; gap:8px; } .live-h h3 { margin:0; } .live-h .small { margin-left:auto; }
+  .live-dot { width:10px; height:10px; border-radius:50%; background:#9ca3af; } .live-dot.on { background:#0aac23; animation:livep 1.8s infinite; }
+  @keyframes livep { 0% { box-shadow:0 0 0 0 rgba(10,172,35,.45); } 70%, 100% { box-shadow:0 0 0 9px rgba(10,172,35,0); } } @media (prefers-reduced-motion:reduce) { .live-dot.on { animation:none; } }
+  .live-n { margin:8px 0; font-size:15px; } .live-n b { font-size:18px; }
+  .live-row { display:flex; align-items:center; gap:10px; padding:9px 0; border-top:1px solid var(--line); } .live-e { font-size:18px; } .live-t { flex:1; min-width:0; overflow-wrap:anywhere; }
   .st-row { display:grid; grid-template-columns:auto 1fr auto; gap:10px; align-items:center; padding:9px 0; border-bottom:1px solid var(--line); }
   .st-row:last-child { border-bottom:0; }
   .chip { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:700; border-radius:99px; padding:4px 10px; white-space:nowrap; }
@@ -308,7 +313,7 @@ async function quietRefresh() {
     const fresh = d.orders.filter(o => known && !known.has(o.number));
     const changed = JSON.stringify(d.orders) !== JSON.stringify(DATA.orders) || JSON.stringify(d.reviews || []) !== JSON.stringify(DATA.reviews);
     const cartsChanged = JSON.stringify(d.carts || null) !== JSON.stringify(DATA.carts || null);
-    DATA.orders = d.orders; DATA.reviews = d.reviews || []; DATA.visits = d.visits; DATA.carts = d.carts;
+    DATA.orders = d.orders; DATA.reviews = d.reviews || []; DATA.visits = d.visits; DATA.carts = d.carts; liveAt = Date.now(); drawLive();
     if (cartsChanged) { const ty = document.activeElement && document.activeElement.closest && document.activeElement.closest("#carts input"); if (!ty) renderCarts(); badges(); }
     DATA.products = d.products.map(p => ({ ...p, category: p.category || CATS[p.id] || "" }));
     d.orders.forEach(o => known.add(o.number));
@@ -399,6 +404,44 @@ function delta(cur, prev) {
   const p = Math.round((cur - prev) / Math.abs(prev) * 100);
   return `<span class="delta ${p > 0 ? "up" : p < 0 ? "down" : "flat"}">${p > 0 ? "▲" : p < 0 ? "▼" : "—"} ${Math.abs(p)} % vs période précédente</span>`;
 }
+// ---------- en direct : visiteurs actifs ces 5 dernières minutes ----------
+const LIVE_MIN = 5, LIVE_MS = LIVE_MIN * 60000;
+let liveAt = Date.now(), liveBusy = false;
+function liveStats(now = Date.now()) {
+  const last = new Map();
+  for (const v of (DATA.visits || [])) if (v[0] >= now - LIVE_MS && (!last.has(v[1]) || last.get(v[1])[0] <= v[0])) last.set(v[1], v);
+  const carts = (DATA.carts || []).filter(c => c.status === "Abandonné" && now - new Date(c.updated) < CART_WAIT).sort((a, b) => String(b.updated).localeCompare(String(a.updated)));
+  return { people: [...last.values()].sort((a, b) => b[0] - a[0]), carts };
+}
+function livePlace(v) {
+  if (v[2] === "panier") return ["🛒", "Sur la page de commande"];
+  if (v[2] === "merci") return ["✅", "Vient de commander"];
+  if (v[2] === "produit") { const p = (DATA.products || []).find(x => x.id === v[3]); return ["👀", "Regarde : " + (p ? p.name : "un produit")]; }
+  return v[2] === "categorie" ? ["🗂️", "Parcourt une catégorie"] : v[2] === "recherche" ? ["🔎", "Fait une recherche"] : ["🏠", "Sur la page d'accueil"];
+}
+function liveBlock() {
+  if (!DATA.visits) return "";
+  const { people, carts } = liveStats(), n = people.length, order = people.filter(v => v[2] === "panier").length;
+  const row = (e, a, b, c = "") => `<div class="live-row"><span class="live-e">${e}</span><span class="live-t"><b>${a}</b><br><span class="muted small">${b}</span></span>${c}</div>`;
+  return `<div class="card pad live"><div class="live-h"><span class="live-dot ${n ? "on" : ""}"></span><h3>En direct</h3><span class="muted small">mis à jour à ${new Date(liveAt).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}</span></div>
+    <p class="live-n"><b>${n}</b> ${n > 1 ? "personnes actives" : "personne active"} ces ${LIVE_MIN} dernières minutes${order ? ` · <b>${order}</b> sur la page de commande` : ""}</p>
+    ${carts.slice(0, 5).map(c => row("📞", `${esc(c.name || "Client sans nom")} remplit une commande`, `${esc(c.items)} · ${fcfa(c.total)} · ${esc(c.phone)}${c.city ? " · " + esc(c.city) : ""} · ${ago(c.updated)}`, `<button class="btn ghost sm" data-livecart>Voir</button>`)).join("")}
+    ${people.slice(0, 8).map(v => { const [e, t] = livePlace(v); return row(e, esc(t), `${esc(v[4] || "Direct")} · ${esc(v[5] || "Mobile")} · ${ago(v[0])}`); }).join("")}
+    ${n > 8 ? `<p class="muted small" style="margin:8px 0 0">et ${n - 8} autre${n - 8 > 1 ? "s" : ""}…</p>` : ""}
+    ${!n && !carts.length ? `<p class="muted small" style="margin:0">Personne sur le site en ce moment. Laisse cette page ouverte : elle se met à jour toute seule.</p>` : `<p class="muted small" style="margin:10px 0 0">Dernière page ouverte par chaque visiteur. Laisse un client finir tranquillement : il passe dans « À relancer » après 15 minutes.</p>`}</div>`;
+}
+function drawLive() {
+  const el = $("#live"); if (!el) return;
+  el.innerHTML = liveBlock();
+  el.querySelectorAll("[data-livecart]").forEach(b => b.onclick = () => { cartFilter = "cours"; renderCarts(); go("carts"); });
+}
+async function liveRefresh() {
+  if (!CODE || liveBusy || document.hidden || $("#dash").hidden || !DATA.visits) return;
+  liveBusy = true;
+  try { const d = await call("data"); DATA.visits = d.visits; if (!Object.keys(c2oBusy).length) DATA.carts = d.carts; liveAt = Date.now(); drawLive(); badges(); } catch {}
+  finally { liveBusy = false; }
+}
+setInterval(liveRefresh, 20000);
 const SRC_ORDER = ["TikTok", "Facebook", "Instagram", "WhatsApp", "Google", "Direct"];
 function vstats([a, b]) {
   const rows = (DATA.visits || []).filter(v => v[0] >= a && v[0] < b + 1);
@@ -464,6 +507,7 @@ function renderDash() {
     <div class="head"><div><h1>${hour < 12 ? "Bonjour" : hour < 18 ? "Bon après-midi" : "Bonsoir"} 👋</h1><p>Voici comment se porte ta boutique.</p>${canInstall() ? `<button class="btn ghost sm" id="install2" style="margin-top:8px">${icon("dl")}Installer l'appli sur ce téléphone</button>` : ""}</div>
       <div class="seg" id="seg">${[["7", "7 jours"], ["30", "30 jours"], ["month", "Ce mois"], ["all", "Tout"]].map(([v, t]) => `<button data-p="${v}" class="${v === period ? "on" : ""}">${t}</button>`).join("")}</div></div>
     ${alertBar()}
+    <div id="live">${liveBlock()}</div>
     ${todayBlock()}
     <div class="grid kpis">
       ${kpi("money", "Chiffre d'affaires livré", fcfa(s.ca), ps && delta(s.ca, ps.ca))}
@@ -497,6 +541,7 @@ function renderDash() {
       <label class="f" style="max-width:280px"><span>Coût moyen d'une livraison gratuite</span><div class="in"><input id="deliv" type="number" min="0" value="${delivCost}"><span class="unit">FCFA</span></div></label>
       ${s.noCost ? `<p class="err" style="margin:10px 0 0">${s.noCost} article(s) livré(s) sans coût d'achat : ajoute le coût dans « Produits » pour un bénéfice exact.</p>` : ""}
     </div>`;
+  drawLive();
   $("#seg").querySelectorAll("button").forEach(b => b.onclick = () => { period = b.dataset.p; renderDash(); });
   document.querySelectorAll("[data-today]").forEach(b => b.onclick = () => { statusFilter = b.dataset.today; renderOrders(); go("orders"); });
   const ab = $("#alertOn"); if (ab) ab.onclick = enableAlerts;
